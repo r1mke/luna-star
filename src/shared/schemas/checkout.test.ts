@@ -45,7 +45,8 @@ describe("checkoutFormSchema", () => {
   });
 
   it("defaults createAccount to false", () => {
-    const { createAccount: _omit, ...rest } = valid;
+    const rest: Partial<typeof valid> = { ...valid };
+    delete rest.createAccount;
     expect(checkoutFormSchema.parse(rest).createAccount).toBe(false);
   });
 
