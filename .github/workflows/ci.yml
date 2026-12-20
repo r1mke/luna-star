@@ -40,6 +40,9 @@ jobs:
       DATABASE_URL: postgresql://mavistar:mavistar@localhost:5432/mavistar
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
       SITE_INDEXABLE: "false"
+      # Test-only values (not secrets): production values live in Vercel env.
+      AUTH_SECRET: ci-only-auth-secret-not-used-anywhere-else-0123456789
+      ORDER_LOOKUP_SECRET: ci-only-order-lookup-secret-not-used-elsewhere-0123
     steps:
       - uses: actions/checkout@v4
 

@@ -17,7 +17,9 @@ test.describe("search", () => {
     await page.goto("/pretraga?q=xyzqwerty");
     await expect(page.getByRole("heading", { name: /Nema rezultata/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Popularne kategorije" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Žene" })).toBeVisible();
+    // Scoped: the header and footer also link to "Žene".
+    const popular = page.getByRole("region", { name: "Popularne kategorije" });
+    await expect(popular.getByRole("link", { name: "Žene" })).toBeVisible();
   });
 
   test("suggestions appear while typing and open the product", async ({ page }) => {

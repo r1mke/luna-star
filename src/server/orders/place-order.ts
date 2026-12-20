@@ -33,7 +33,14 @@ export const PLACE_ORDER_MESSAGES = {
 } as const;
 
 export type PlaceOrderResult =
-  | { status: "OK"; orderId: string; orderNumber: string; createAccount: boolean }
+  | {
+      status: "OK";
+      orderId: string;
+      orderNumber: string;
+      createAccount: boolean;
+      /** Products whose stock changed (for cache invalidation). */
+      productIds: string[];
+    }
   /** Honeypot filled: looks like success to the bot, nothing was created. */
   | { status: "IGNORED"; orderNumber: string }
   | { status: "INVALID"; message: string; fieldErrors: Record<string, string> }
@@ -208,7 +215,7 @@ export async function placeOrder(
           }
           throw error;
         }
-        return created;
+        return { ...created, productIds: [...new Set(cart.items.map((i) => i.product!.id))] };
       },
       { maxWait: 10_000, timeout: 20_000 },
     );
@@ -225,6 +232,7 @@ export async function placeOrder(
       orderId: order.id,
       orderNumber: order.number,
       createAccount: data.createAccount,
+      productIds: order.productIds,
     };
   } catch (error) {
     if (error instanceof Abort) return error.result;

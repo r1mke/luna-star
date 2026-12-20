@@ -57,6 +57,13 @@ async function seedCart(page: Page, lines: unknown) {
 
 test.describe("cart and checkout", () => {
   test.skip(remote, "needs direct database access");
+  // Each test gets its own client IP so the order rate limit (5 / 10 min per IP)
+  // can't fail runs with retries or multiple viewports.
+  test.use({
+    extraHTTPHeaders: {
+      "x-forwarded-for": `10.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
+    },
+  });
 
   let variant: Pick;
   test.beforeAll(async () => {

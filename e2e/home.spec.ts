@@ -11,9 +11,9 @@ async function noHorizontalOverflow(page: Page) {
  * Routes linked from the header that other phase-2/3 branches build (cart,
  * search, account). Until they are merged, Next.js link prefetches for them
  * 404; those (and only those) are tolerated below.
- * TODO: remove once /korpa, /pretraga and /prijava exist.
+ * All linked routes exist now, so nothing is tolerated.
  */
-const PENDING_ROUTES = ["/korpa", "/pretraga", "/prijava"];
+const PENDING_ROUTES: string[] = [];
 
 test.describe("home page", { tag: "@smoke" }, () => {
   test("renders hero, sections, footer contact and has no layout or console errors", async ({

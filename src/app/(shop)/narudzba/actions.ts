@@ -1,8 +1,10 @@
 "use server";
 
+import { revalidateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 
 import { env } from "@/env";
+import { productTag } from "@/server/cache-tags";
 import { ORDER_COOKIE_NAME, ORDER_TOKEN_TTL_MS, signOrderToken } from "@/server/orders/order-token";
 import { orderLookupSecret, placeOrder, type PlaceOrderResult } from "@/server/orders/place-order";
 import { clientIp } from "@/server/rate-limit";
@@ -25,6 +27,9 @@ export async function placeOrderAction(input: unknown): Promise<PlaceOrderAction
     return { status: "OK", orderNumber: result.orderNumber, createAccount: false };
   }
   if (result.status !== "OK") return result;
+
+  // Stock changed: mark these product pages stale (served once more, refreshed in the background).
+  for (const id of result.productIds) revalidateTag(productTag(id), "max");
 
   (await cookies()).set(ORDER_COOKIE_NAME, signOrderToken(result.orderId, secret, Date.now()), {
     httpOnly: true,
