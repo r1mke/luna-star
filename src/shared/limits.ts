@@ -63,6 +63,11 @@ export const LIMITS = {
   PASSWORD_HASH_MAX: 255,
   /** Shop search box / `?q=` (not stored, no DB column). */
   SEARCH_QUERY_MAX: 100,
+  /** Plain-text password (before hashing). No composition rules. */
+  PASSWORD_MIN: 10,
+  PASSWORD_MAX: 128,
+  /** SHA-256 hex digest of an auth token (`@db.Char`). */
+  TOKEN_HASH_LENGTH: 64,
 
   // --- numeric bounds (money in feninga: 1 KM = 100) ----------------------
   /** Smallest price of anything sold (0,01 KM). */

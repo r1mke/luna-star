@@ -62,6 +62,7 @@ const COLUMN_LIMITS: Record<string, LimitKey> = {
   "User.phone": "PHONE_MAX",
   "User.passwordHash": "PASSWORD_HASH_MAX",
   "User.flaggedReason": "NOTE_MAX",
+  "AuthToken.tokenHash": "TOKEN_HASH_LENGTH",
   "Address.fullName": "PERSON_NAME_MAX",
   "Address.phone": "PHONE_MAX",
   "Address.street": "ADDRESS_MAX",

@@ -1,0 +1,5 @@
+import { AuthCardSkeleton } from "../_components/auth-card-skeleton";
+
+export default function Loading() {
+  return <AuthCardSkeleton fields={5} />;
+}
