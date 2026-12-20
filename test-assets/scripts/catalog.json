@@ -1,0 +1,308 @@
+[
+ {
+  "id": "m-majica-basic",
+  "name": "Basic pamučna majica",
+  "cat": "muskarci/majice",
+  "price": 19.9,
+  "src": "originals/10.jpg",
+  "page": "https://unsplash.com/photos/a-white-shirt-on-a-white-background-4rUYuwJ2vGw",
+  "mask": {
+   "mode": "ai"
+  },
+  "colors": [
+   [
+    "Bijela",
+    null
+   ],
+   [
+    "Teget",
+    "#1F2D4F"
+   ],
+   [
+    "Bordo",
+    "#7A2333"
+   ],
+   [
+    "Maslinasta",
+    "#5E6B3A"
+   ]
+  ],
+  "pad": true
+ },
+ {
+  "id": "m-majica-oversize",
+  "name": "Oversize majica",
+  "cat": "muskarci/majice",
+  "price": 24.9,
+  "src": "originals/13.jpg",
+  "page": "https://unsplash.com/photos/white-crew-neck-t-shirt-acn5ERAeSb4",
+  "mask": {
+   "mode": "white",
+   "v_min": 0.62,
+   "s_max": 0.12
+  },
+  "colors": [
+   [
+    "Bijela",
+    null
+   ],
+   [
+    "Crna",
+    "#2A2A2C"
+   ],
+   [
+    "Siva",
+    "#8E9196"
+   ],
+   [
+    "Bež",
+    "#CDB894"
+   ]
+  ]
+ },
+ {
+  "id": "m-dukserica-kapuljaca",
+  "name": "Dukserica s kapuljačom",
+  "cat": "muskarci/dukserice",
+  "price": 49.9,
+  "src": "originals2/b02.jpg",
+  "page": "https://unsplash.com/photos/white-hoodie-and-distressed-jeans-kJXGTOY1wLQ",
+  "mask": {
+   "mode": "ai",
+   "v_min": 0.6,
+   "s_max": 0.06,
+   "close": 6,
+   "x_max": 0.705
+  },
+  "colors": [
+   [
+    "Bijela",
+    null
+   ],
+   [
+    "Siva",
+    "#8E9196"
+   ],
+   [
+    "Teget",
+    "#1F2D4F"
+   ],
+   [
+    "Bordo",
+    "#7A2333"
+   ]
+  ]
+ },
+ {
+  "id": "z-dukserica",
+  "name": "Dukserica okruglog izreza",
+  "cat": "zene/dukserice",
+  "price": 39.9,
+  "src": "originals/12.jpg",
+  "page": "https://unsplash.com/photos/white-crew-neck-long-sleeve-shirt-7cERndkOyDw",
+  "mask": {
+   "mode": "white",
+   "v_min": 0.84,
+   "s_max": 0.08
+  },
+  "colors": [
+   [
+    "Bijela",
+    null
+   ],
+   [
+    "Puder roza",
+    "#D9AFA6"
+   ],
+   [
+    "Svijetloplava",
+    "#A9C1DA"
+   ],
+   [
+    "Krem",
+    "#E3D6BC"
+   ]
+  ]
+ },
+ {
+  "id": "z-dzemper-pleteni",
+  "name": "Pleteni džemper",
+  "cat": "zene/dzemperi",
+  "price": 49.9,
+  "src": "originals/07.jpg",
+  "page": "https://unsplash.com/photos/a-knitted-rust-colored-sweater-with-loose-yarn-e9W-oPLQOp8",
+  "mask": {
+   "mode": "hue",
+   "s_min": 0.35,
+   "v_min": 0.2
+  },
+  "colors": [
+   [
+    "Rđasta",
+    null
+   ],
+   [
+    "Senf",
+    "#C9A040"
+   ],
+   [
+    "Tamnozelena",
+    "#36533F"
+   ],
+   [
+    "Bež",
+    "#D2C0A0"
+   ]
+  ]
+ },
+ {
+  "id": "z-haljina-midi",
+  "name": "Midi haljina na bretele",
+  "cat": "zene/haljine",
+  "price": 44.9,
+  "src": "originals/02.jpg",
+  "page": "https://unsplash.com/photos/white-sweetheart-neckline-dress-pHA6KL_HpoE",
+  "mask": {
+   "mode": "ai",
+   "close": 3
+  },
+  "colors": [
+   [
+    "Bijela",
+    null
+   ],
+   [
+    "Crna",
+    "#2A2A2C"
+   ],
+   [
+    "Smaragdna",
+    "#1F6B57"
+   ],
+   [
+    "Kraljevsko plava",
+    "#2E4C8A"
+   ]
+  ]
+ },
+ {
+  "id": "d-bodi",
+  "name": "Bebi bodi kratkih rukava",
+  "cat": "djeca/bebe",
+  "price": 14.9,
+  "src": "originals/17.jpg",
+  "page": "https://unsplash.com/photos/white-crew-neck-t-shirt-PKdcZz-o6bw",
+  "mask": {
+   "mode": "white",
+   "v_min": 0.85,
+   "s_max": 0.08
+  },
+  "colors": [
+   [
+    "Bijela",
+    null
+   ],
+   [
+    "Baby roza",
+    "#EEC1C8"
+   ],
+   [
+    "Baby plava",
+    "#BBD3EA"
+   ],
+   [
+    "Žuta",
+    "#F1DC8C"
+   ]
+  ]
+ },
+ {
+  "id": "d-majica",
+  "name": "Dječija pamučna majica",
+  "cat": "djeca/majice",
+  "price": 12.9,
+  "src": "originals/18.jpg",
+  "page": "https://unsplash.com/photos/white-crew-neck-t-shirt-VoXqvbLAPjM",
+  "mask": {
+   "mode": "white",
+   "v_min": 0.85,
+   "s_max": 0.08
+  },
+  "colors": [
+   [
+    "Bijela",
+    null
+   ],
+   [
+    "Mint",
+    "#A8D8C4"
+   ],
+   [
+    "Plava",
+    "#7FA6D6"
+   ],
+   [
+    "Narandžasta",
+    "#F0A36B"
+   ]
+  ]
+ },
+ {
+  "id": "m-farmerke-slim",
+  "name": "Slim fit farmerke",
+  "cat": "muskarci/farmerke",
+  "price": 59.9,
+  "variants_from_files": true,
+  "files": [
+   [
+    "Tamnoplava",
+    "originals/14.jpg",
+    "https://unsplash.com/photos/a-pair-of-dark-blue-jeans-on-a-white-background-wNP79A-_bRY"
+   ],
+   [
+    "Plava",
+    "originals/16.jpg",
+    "https://unsplash.com/photos/a-pair-of-blue-jeans-on-a-white-background-9yoXrG6Er_g"
+   ],
+   [
+    "Crna",
+    "originals/15.jpg",
+    "https://unsplash.com/photos/a-pair-of-black-jeans-sitting-on-top-of-a-white-floor-h6PKsr0wDH4"
+   ]
+  ],
+  "mask": {
+   "mode": "flatbg",
+   "tol": 0.03
+  }
+ },
+ {
+  "id": "z-jakna-traper",
+  "name": "Traper jakna",
+  "cat": "zene/jakne",
+  "price": 69.9,
+  "variants_from_files": true,
+  "files": [
+   [
+    "Plava",
+    "originals2/b03.jpg",
+    "https://unsplash.com/photos/blue-washed-jacket-hanging-on-white-door-_BDBEP0ePQc"
+   ]
+  ],
+  "mask": null
+ },
+ {
+  "id": "m-jakna-traper",
+  "name": "Muška traper jakna",
+  "cat": "muskarci/jakne",
+  "price": 79.9,
+  "variants_from_files": true,
+  "files": [
+   [
+    "Tamnoplava",
+    "originals2/b06.jpg",
+    "https://unsplash.com/photos/blue-denim-button-up-jacket-QRN47la37gw"
+   ]
+  ],
+  "mask": null
+ }
+]
