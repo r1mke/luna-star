@@ -61,6 +61,8 @@ export const LIMITS = {
   EMAIL_PROVIDER_ID_MAX: 100,
   EMAIL_ERROR_MAX: 1000,
   PASSWORD_HASH_MAX: 255,
+  /** Shop search box / `?q=` (not stored, no DB column). */
+  SEARCH_QUERY_MAX: 100,
 
   // --- numeric bounds (money in feninga: 1 KM = 100) ----------------------
   /** Smallest price of anything sold (0,01 KM). */
