@@ -25,6 +25,12 @@ const serverSchema = z.object({
   ),
   SITE_INDEXABLE: optional(z.enum(["true", "false"]).default("false")),
   NODE_ENV: optional(z.enum(["development", "test", "production"]).default("development")),
+  /**
+   * HMAC key for the order confirmation cookie. Required at runtime in
+   * production (see `orderLookupSecret()`); optional here so `next build`
+   * works without it.
+   */
+  ORDER_LOOKUP_SECRET: optional(z.string().min(32, { error: "must be at least 32 characters" })),
 });
 
 const clientSchema = z.object({
@@ -94,6 +100,7 @@ function createEnv(): Env {
     DATABASE_URL: process.env.DATABASE_URL,
     SITE_INDEXABLE: process.env.SITE_INDEXABLE,
     NODE_ENV: process.env.NODE_ENV,
+    ORDER_LOOKUP_SECRET: process.env.ORDER_LOOKUP_SECRET,
   });
   return { ...server, ...client };
 }
