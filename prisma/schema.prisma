@@ -1,6 +1,13 @@
 // Prisma schema for the Mavi Star webshop.
-// Column lengths (@db.VarChar(n)) MUST match src/shared/limits.ts;
-// src/shared/limits.consistency.test.ts enforces this.
+//
+// Conventions
+// - Column lengths (@db.VarChar(n) / @db.Char(n)) MUST match src/shared/limits.ts;
+//   src/shared/limits.consistency.test.ts enforces this for every column.
+// - Money is an integer number of feninga (1 KM = 100). Never Decimal/float.
+// - Timestamps are `timestamptz` (@db.Timestamptz(3)).
+// - Numeric rules Prisma cannot express (stock >= 0, prices > 0, discount
+//   1–90 %, totals add up, hex format, lower-case e-mail, …) are CHECK
+//   constraints written by hand in the migration SQL.
 
 generator client {
   provider = "prisma-client"
@@ -11,9 +18,720 @@ datasource db {
   provider = "postgresql"
 }
 
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum UserRole {
+  CUSTOMER
+  STAFF
+  OWNER
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ShippingZone {
+  KAKANJ
+  BIH
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  PACKED
+  SHIPPED
+  DELIVERED
+  PARTIALLY_RETURNED
+  RETURNED
+  CANCELLED
+  REFUSED
+}
+
+enum ExchangeType {
+  EXCHANGE
+  RETURN
+}
+
+enum ExchangeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ITEM_RECEIVED
+  NEW_SHIPMENT_SENT
+  REFUNDED
+  COMPLETED
+}
+
+enum ExchangeReason {
+  WRONG_SIZE
+  NOT_SUITABLE
+  DAMAGED
+  WRONG_ITEM
+  OTHER
+}
+
+enum ReturnCondition {
+  RESTOCK
+  WRITE_OFF
+}
+
+enum RefundMethod {
+  CASH_IN_STORE
+  BANK_TRANSFER
+}
+
+enum DiscountKind {
+  CAMPAIGN
+  WEEKLY
+}
+
+enum DiscountValueType {
+  PERCENT
+  FIXED
+}
+
+enum DiscountScope {
+  ALL
+  CATEGORIES
+  PRODUCTS
+}
+
+enum HomepageSectionType {
+  PROMO_BAR
+  HERO
+  CATEGORIES
+  PRODUCT_GRID
+  PROMO_BANNER
+  BUNDLES
+  TRUST_BAR
+}
+
+enum StockMovementReason {
+  ORDER_PLACED
+  ORDER_CANCELLED
+  ORDER_REFUSED
+  RETURN_RESTOCK
+  RETURN_WRITE_OFF
+  EXCHANGE_RESERVED
+  EXCHANGE_RELEASED
+  EXCHANGE_RECEIVED
+  MANUAL_ADJUSTMENT
+  SEED
+}
+
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+
 /// Key/value store for shop settings editable from the admin panel.
 model Setting {
   key       String   @id @db.VarChar(64)
   value     String   @db.VarChar(2000)
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+// ---------------------------------------------------------------------------
+// Catalog
+// ---------------------------------------------------------------------------
+
+/// A family of sizes, e.g. "Odjeća S–XXL" or "Obuća žene 36–41".
+/// "Bez veličine" has a single size "UNI", so every variant has a size.
+model SizeSystem {
+  id        String   @id @default(cuid())
+  name      String   @unique @db.VarChar(60)
+  position  Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  sizes      Size[]
+  categories Category[]
+  products   Product[]
+}
+
+model Size {
+  id       String @id @default(cuid())
+  systemId String
+  label    String @db.VarChar(20)
+  position Int    @default(0)
+
+  system   SizeSystem @relation(fields: [systemId], references: [id], onDelete: Cascade)
+  variants Variant[]
+
+  @@unique([systemId, label])
+  @@index([systemId, position])
+}
+
+/// Category tree: Žene → Haljine, … Slugs are globally unique and carry the
+/// parent prefix (e.g. "zene-haljine").
+model Category {
+  id             String   @id @default(cuid())
+  parentId       String?
+  name           String   @db.VarChar(60)
+  slug           String   @unique @db.VarChar(140)
+  /// SEO text shown on the category page.
+  description    String?  @db.VarChar(5000)
+  seoTitle       String?  @db.VarChar(70)
+  seoDescription String?  @db.VarChar(160)
+  imageUrl       String?  @db.VarChar(500)
+  position       Int      @default(0)
+  isVisible      Boolean  @default(true)
+  /// false for underwear, swimwear and socks (hygiene – no exchange).
+  exchangeable   Boolean  @default(true)
+  /// Default size system for new products in this category.
+  sizeSystemId   String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+
+  parent     Category?          @relation("CategoryTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children   Category[]         @relation("CategoryTree")
+  sizeSystem SizeSystem?        @relation(fields: [sizeSystemId], references: [id], onDelete: SetNull)
+  products   Product[]
+  discounts  DiscountCategory[]
+
+  @@index([parentId, position])
+  @@index([sizeSystemId])
+}
+
+model Color {
+  id       String @id @default(cuid())
+  name     String @unique @db.VarChar(40)
+  /// `#RRGGBB`
+  hex      String @db.Char(7)
+  position Int    @default(0)
+
+  products ProductColor[]
+  images   ProductImage[]
+  variants Variant[]
+}
+
+model Product {
+  id               String                   @id @default(cuid())
+  name             String                   @db.VarChar(120)
+  slug             String                   @unique @db.VarChar(140)
+  description      String                   @default("") @db.VarChar(5000)
+  categoryId       String
+  sizeSystemId     String
+  /// Regular price in feninga. A variant may override it.
+  basePrice        Int
+  status           ProductStatus            @default(DRAFT)
+  isFeatured       Boolean                  @default(false)
+  isNew            Boolean                  @default(false)
+  seoTitle         String?                  @db.VarChar(70)
+  seoDescription   String?                  @db.VarChar(160)
+  composition      String?                  @db.VarChar(200)
+  careInstructions String?                  @db.VarChar(1000)
+  publishedAt      DateTime?                @db.Timestamptz(3)
+  createdAt        DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                 @updatedAt @db.Timestamptz(3)
+  /// Full-text search vector, maintained by a trigger from name (A) + description (B)
+  /// with the 'simple' config (see migration SQL). Read-only.
+  searchVector     Unsupported("tsvector")?
+
+  category      Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  sizeSystem    SizeSystem        @relation(fields: [sizeSystemId], references: [id], onDelete: Restrict)
+  colors        ProductColor[]
+  images        ProductImage[]
+  variants      Variant[]
+  discounts     DiscountProduct[]
+  bundleItems   BundleItem[]
+  orderItems    OrderItem[]
+  wishlistItems WishlistItem[]
+
+  @@index([categoryId])
+  @@index([sizeSystemId])
+  @@index([status, publishedAt])
+  @@index([isFeatured])
+  @@index([searchVector], type: Gin)
+}
+
+/// Colors offered for a product, in display order.
+model ProductColor {
+  productId String
+  colorId   String
+  position  Int    @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  color   Color   @relation(fields: [colorId], references: [id], onDelete: Restrict)
+
+  @@id([productId, colorId])
+  @@index([colorId])
+}
+
+/// Gallery image or short video. colorId = null means "all colors".
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  colorId   String?
+  url       String   @db.VarChar(500)
+  alt       String   @default("") @db.VarChar(160)
+  width     Int
+  height    Int
+  position  Int      @default(0)
+  isVideo   Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  color   Color?  @relation(fields: [colorId], references: [id], onDelete: SetNull)
+
+  @@index([productId, colorId, position])
+  @@index([colorId])
+}
+
+/// Sellable unit: product × color × size, with its own stock and SKU.
+model Variant {
+  id            String   @id @default(cuid())
+  productId     String
+  colorId       String
+  sizeId        String
+  sku           String   @unique @db.VarChar(40)
+  stock         Int      @default(0)
+  /// Overrides Product.basePrice when set (feninga).
+  priceOverride Int?
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  product                Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  color                  Color                 @relation(fields: [colorId], references: [id], onDelete: Restrict)
+  size                   Size                  @relation(fields: [sizeId], references: [id], onDelete: Restrict)
+  orderItems             OrderItem[]
+  stockMovements         StockMovement[]
+  exchangeReplacementFor ExchangeRequestItem[]
+
+  @@unique([productId, colorId, sizeId])
+  @@index([colorId])
+  @@index([sizeId])
+  @@index([stock])
+}
+
+// ---------------------------------------------------------------------------
+// Discounts and bundles
+// ---------------------------------------------------------------------------
+
+/// CAMPAIGN: date range (startsAt–endsAt). WEEKLY: repeats on `weekdays`
+/// (ISO 1 = Monday … 7 = Sunday), optionally also limited by date range.
+/// value: percent (1–90) for PERCENT, feninga for FIXED.
+model Discount {
+  id        String            @id @default(cuid())
+  label     String            @db.VarChar(60)
+  kind      DiscountKind
+  valueType DiscountValueType
+  value     Int
+  scope     DiscountScope
+  startsAt  DateTime?         @db.Timestamptz(3)
+  endsAt    DateTime?         @db.Timestamptz(3)
+  weekdays  Int[]             @default([])
+  active    Boolean           @default(true)
+  createdAt DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime          @updatedAt @db.Timestamptz(3)
+
+  categories       DiscountCategory[]
+  products         DiscountProduct[]
+  homepageSections HomepageSection[]
+
+  @@index([active, kind])
+}
+
+model DiscountCategory {
+  discountId String
+  categoryId String
+
+  discount Discount @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([discountId, categoryId])
+  @@index([categoryId])
+}
+
+model DiscountProduct {
+  discountId String
+  productId  String
+
+  discount Discount @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([discountId, productId])
+  @@index([productId])
+}
+
+/// "Komplet": 2+ products sold together for `price` (feninga) when all are in the cart.
+model Bundle {
+  id          String    @id @default(cuid())
+  name        String    @db.VarChar(80)
+  slug        String    @unique @db.VarChar(140)
+  description String    @default("") @db.VarChar(5000)
+  price       Int
+  imageUrl    String?   @db.VarChar(500)
+  active      Boolean   @default(true)
+  startsAt    DateTime? @db.Timestamptz(3)
+  endsAt      DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+
+  items      BundleItem[]
+  orderItems OrderItem[]
+
+  @@index([active])
+}
+
+model BundleItem {
+  bundleId  String
+  productId String
+  quantity  Int    @default(1)
+
+  bundle  Bundle  @relation(fields: [bundleId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@id([bundleId, productId])
+  @@index([productId])
+}
+
+// ---------------------------------------------------------------------------
+// Shipping
+// ---------------------------------------------------------------------------
+
+/// BiH municipality / post office. The zone decides the shipping fee.
+model City {
+  id         String       @id @default(cuid())
+  name       String       @db.VarChar(60)
+  postalCode String       @db.VarChar(10)
+  zone       ShippingZone @default(BIH)
+
+  addresses Address[]
+
+  @@unique([name, postalCode])
+  @@index([postalCode])
+}
+
+// ---------------------------------------------------------------------------
+// Customers
+// ---------------------------------------------------------------------------
+
+/// Customers and admin staff. Auth.js tables are added in phase 3.
+model User {
+  id            String    @id @default(cuid())
+  /// Always stored lower-case (CHECK constraint).
+  email         String    @unique @db.VarChar(254)
+  name          String?   @db.VarChar(80)
+  /// E.164, e.g. +38762888929
+  phone         String?   @db.VarChar(20)
+  role          UserRole  @default(CUSTOMER)
+  passwordHash  String?   @db.VarChar(255)
+  emailVerified DateTime? @db.Timestamptz(3)
+  /// "Problematičan kupac" (e.g. refused deliveries).
+  isFlagged     Boolean   @default(false)
+  flaggedReason String?   @db.VarChar(500)
+  isBlocked     Boolean   @default(false)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+
+  addresses        Address[]
+  orders           Order[]
+  wishlistItems    WishlistItem[]
+  exchangeRequests ExchangeRequest[]     @relation("ExchangeRequestCustomer")
+  decidedExchanges ExchangeRequest[]     @relation("ExchangeRequestDecidedBy")
+  orderEvents      OrderStatusEvent[]
+  exchangeEvents   ExchangeStatusEvent[]
+  stockMovements   StockMovement[]
+
+  @@index([role])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  fullName  String   @db.VarChar(80)
+  phone     String   @db.VarChar(20)
+  street    String   @db.VarChar(160)
+  cityId    String
+  note      String?  @db.VarChar(500)
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city City @relation(fields: [cityId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([cityId])
+}
+
+model WishlistItem {
+  userId    String
+  productId String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+  @@index([productId])
+}
+
+// ---------------------------------------------------------------------------
+// Orders
+// ---------------------------------------------------------------------------
+
+/// Cash-on-delivery order. Customer and price data are snapshots taken at
+/// checkout, so later edits of products, users or cities never change it.
+/// Invariant (CHECK): total = subtotal - discountTotal + shippingFee.
+model Order {
+  id     String      @id @default(cuid())
+  /// "MS-000001", from the Postgres sequence order_number_seq (see nextOrderNumber).
+  number String      @unique @db.VarChar(16)
+  userId String?
+  status OrderStatus @default(NEW)
+
+  fullName   String       @db.VarChar(80)
+  email      String       @db.VarChar(254)
+  phone      String       @db.VarChar(20)
+  street     String       @db.VarChar(160)
+  cityName   String       @db.VarChar(60)
+  postalCode String       @db.VarChar(10)
+  zone       ShippingZone
+
+  customerNote String? @db.VarChar(500)
+  internalNote String? @db.VarChar(2000)
+
+  subtotal      Int
+  discountTotal Int @default(0)
+  shippingFee   Int
+  total         Int
+
+  courierName     String?   @db.VarChar(60)
+  trackingNumber  String?   @db.VarChar(60)
+  shippedAt       DateTime? @db.Timestamptz(3)
+  deliveredAt     DateTime? @db.Timestamptz(3)
+  codCollectedAt  DateTime? @db.Timestamptz(3)
+  cancelledReason String?   @db.VarChar(500)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+
+  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items            OrderItem[]
+  events           OrderStatusEvent[]
+  exchangeRequests ExchangeRequest[]
+  stockMovements   StockMovement[]
+  emailLogs        EmailLog[]
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@index([email])
+  @@index([userId])
+}
+
+/// Order line with a price snapshot. finalUnitPrice includes the applied discount
+/// or the bundle share; returnedQuantity grows with recorded returns.
+model OrderItem {
+  id               String  @id @default(cuid())
+  orderId          String
+  variantId        String
+  productId        String
+  productName      String  @db.VarChar(120)
+  colorName        String  @db.VarChar(40)
+  sizeLabel        String? @db.VarChar(20)
+  sku              String  @db.VarChar(40)
+  unitPrice        Int
+  finalUnitPrice   Int
+  discountLabel    String? @db.VarChar(60)
+  bundleId         String?
+  quantity         Int
+  returnedQuantity Int     @default(0)
+
+  order         Order                 @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant       Variant               @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  product       Product               @relation(fields: [productId], references: [id], onDelete: Restrict)
+  bundle        Bundle?               @relation(fields: [bundleId], references: [id], onDelete: SetNull)
+  exchangeItems ExchangeRequestItem[]
+
+  @@index([orderId])
+  @@index([variantId])
+  @@index([productId])
+  @@index([bundleId])
+}
+
+/// Order history: who changed the status, when, from/to.
+model OrderStatusEvent {
+  id          String       @id @default(cuid())
+  orderId     String
+  fromStatus  OrderStatus?
+  toStatus    OrderStatus
+  actorUserId String?
+  note        String?      @db.VarChar(500)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  actor User? @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@index([actorUserId])
+}
+
+// ---------------------------------------------------------------------------
+// Exchanges and returns
+// ---------------------------------------------------------------------------
+
+/// Customer request for an exchange (new size/color) or a return (refund).
+model ExchangeRequest {
+  id                String         @id @default(cuid())
+  orderId           String
+  userId            String?
+  type              ExchangeType
+  status            ExchangeStatus @default(PENDING)
+  reason            ExchangeReason
+  customerNote      String?        @db.VarChar(500)
+  photoUrl          String?        @db.VarChar(500)
+  /// Message to the customer (required when rejecting – enforced in domain).
+  decisionMessage   String?        @db.VarChar(500)
+  internalNote      String?        @db.VarChar(2000)
+  refundAmount      Int?
+  refundMethod      RefundMethod?
+  refundedAt        DateTime?      @db.Timestamptz(3)
+  newTrackingNumber String?        @db.VarChar(60)
+  decidedAt         DateTime?      @db.Timestamptz(3)
+  decidedByUserId   String?
+  createdAt         DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime       @updatedAt @db.Timestamptz(3)
+
+  order          Order                 @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  user           User?                 @relation("ExchangeRequestCustomer", fields: [userId], references: [id], onDelete: SetNull)
+  decidedBy      User?                 @relation("ExchangeRequestDecidedBy", fields: [decidedByUserId], references: [id], onDelete: SetNull)
+  items          ExchangeRequestItem[]
+  events         ExchangeStatusEvent[]
+  stockMovements StockMovement[]
+  emailLogs      EmailLog[]
+
+  @@index([status, createdAt])
+  @@index([orderId])
+  @@index([userId])
+  @@index([decidedByUserId])
+}
+
+model ExchangeRequestItem {
+  id           String           @id @default(cuid())
+  requestId    String
+  orderItemId  String
+  quantity     Int
+  /// Replacement variant for EXCHANGE; null for RETURN.
+  newVariantId String?
+  /// What happens with the returned piece once received.
+  condition    ReturnCondition?
+
+  request    ExchangeRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  orderItem  OrderItem       @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  newVariant Variant?        @relation(fields: [newVariantId], references: [id], onDelete: Restrict)
+
+  @@index([requestId])
+  @@index([orderItemId])
+  @@index([newVariantId])
+}
+
+model ExchangeStatusEvent {
+  id          String          @id @default(cuid())
+  requestId   String
+  fromStatus  ExchangeStatus?
+  toStatus    ExchangeStatus
+  actorUserId String?
+  note        String?         @db.VarChar(500)
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+
+  request ExchangeRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actor   User?           @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([requestId, createdAt])
+  @@index([actorUserId])
+}
+
+// ---------------------------------------------------------------------------
+// Stock ledger
+// ---------------------------------------------------------------------------
+
+/// Audit ledger: one row for every change of Variant.stock (delta != 0).
+model StockMovement {
+  id                String              @id @default(cuid())
+  variantId         String
+  delta             Int
+  reason            StockMovementReason
+  orderId           String?
+  exchangeRequestId String?
+  actorUserId       String?
+  note              String?             @db.VarChar(500)
+  createdAt         DateTime            @default(now()) @db.Timestamptz(3)
+
+  variant         Variant          @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  order           Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  exchangeRequest ExchangeRequest? @relation(fields: [exchangeRequestId], references: [id], onDelete: SetNull)
+  actor           User?            @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([variantId, createdAt])
+  @@index([orderId])
+  @@index([exchangeRequestId])
+  @@index([actorUserId])
+}
+
+// ---------------------------------------------------------------------------
+// Content
+// ---------------------------------------------------------------------------
+
+/// Ordered homepage section. `config` shape depends on `type` (validated by zod
+/// in the app). A PROMO_BANNER may be tied to a discount and is shown only
+/// while that discount is active.
+model HomepageSection {
+  id         String              @id @default(cuid())
+  type       HomepageSectionType
+  title      String?             @db.VarChar(120)
+  position   Int                 @default(0)
+  enabled    Boolean             @default(true)
+  startsAt   DateTime?           @db.Timestamptz(3)
+  endsAt     DateTime?           @db.Timestamptz(3)
+  config     Json                @default("{}")
+  discountId String?
+  createdAt  DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime            @updatedAt @db.Timestamptz(3)
+
+  discount Discount? @relation(fields: [discountId], references: [id], onDelete: SetNull)
+
+  @@index([enabled, position])
+  @@index([discountId])
+}
+
+/// Editable e-mail text with {{placeholders}}; key e.g. "order.confirmed".
+model EmailTemplate {
+  key       String   @id @db.VarChar(64)
+  name      String   @db.VarChar(80)
+  subject   String   @db.VarChar(150)
+  body      String   @db.VarChar(10000)
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+/// Every e-mail sent (or attempted). status: SENT | FAILED (CHECK).
+model EmailLog {
+  id                String   @id @default(cuid())
+  to                String   @db.VarChar(254)
+  templateKey       String   @db.VarChar(64)
+  subject           String   @db.VarChar(150)
+  orderId           String?
+  exchangeRequestId String?
+  status            String   @db.VarChar(16)
+  providerId        String?  @db.VarChar(100)
+  error             String?  @db.VarChar(1000)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+
+  order           Order?           @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  exchangeRequest ExchangeRequest? @relation(fields: [exchangeRequestId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([exchangeRequestId])
+  @@index([createdAt])
+}
+
+/// Brand names that must never appear in product data / feeds. Stored lower-case.
+model BannedWord {
+  id        String   @id @default(cuid())
+  word      String   @unique @db.VarChar(40)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
 }
