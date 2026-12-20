@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens (confirmed mockup). Tailwind v4 generates utilities from
+ * these, e.g. `bg-navy`, `text-muted`, `border-line`, `font-serif`.
+ * gold is decorative only — never use it for text on white (contrast).
+ */
+@theme {
+  --color-navy: #16213a;
+  --color-navy-hover: #223154;
+  --color-gold: #b8914a;
+  --color-sale: #a3302a;
+  --color-cream: #f6f1e9;
+  --color-muted: #5d6475;
+  --color-line: #ece7df;
+
+  /* Set by next/font in src/app/layout.tsx */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-white font-sans text-navy antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-navy;
+  }
+}
