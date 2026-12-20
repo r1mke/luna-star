@@ -1,0 +1,104 @@
+/**
+ * Typed, validated environment variables. Import `env` instead of reading
+ * `process.env` directly.
+ *
+ * - Server variables are validated on the server only and are never exposed
+ *   to the browser (accessing one in client code throws).
+ * - Client variables must be prefixed with NEXT_PUBLIC_ and are referenced
+ *   literally below so Next.js can inline them into the client bundle.
+ * - Validation fails fast at import time with a list of the offending
+ *   variable names (never their values).
+ * - `SKIP_ENV_VALIDATION=1` skips validation (lint-only contexts). Never set
+ *   it for a running app.
+ */
+import { z } from "zod";
+
+/** Treat empty strings (common in CI/hosting dashboards) as "not set". */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (v === "" ? undefined : v), schema);
+
+const serverSchema = z.object({
+  DATABASE_URL: optional(
+    z
+      .string({ error: "is required" })
+      .regex(/^postgres(ql)?:\/\//, { error: "must be a postgresql:// connection string" }),
+  ),
+  SITE_INDEXABLE: optional(z.enum(["true", "false"]).default("false")),
+  NODE_ENV: optional(z.enum(["development", "test", "production"]).default("development")),
+});
+
+const clientSchema = z.object({
+  NEXT_PUBLIC_SITE_URL: optional(z.url().default("http://localhost:3000")),
+});
+
+type ServerEnv = z.infer<typeof serverSchema>;
+type ClientEnv = z.infer<typeof clientSchema>;
+export type Env = ServerEnv & ClientEnv;
+
+const isServer = typeof window === "undefined";
+const skipValidation =
+  process.env.SKIP_ENV_VALIDATION === "1" || process.env.SKIP_ENV_VALIDATION === "true";
+
+// Client vars must be referenced one by one (no destructuring of process.env)
+// so the bundler can inline them.
+// On Vercel, fall back to the project's production domain (system env var that
+// Vercel exposes to Next.js builds) until a custom domain is configured.
+const vercelProductionUrl = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL;
+const clientRuntime: Record<keyof ClientEnv, string | undefined> = {
+  NEXT_PUBLIC_SITE_URL:
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (vercelProductionUrl ? `https://${vercelProductionUrl}` : undefined),
+};
+
+function formatIssues(error: z.ZodError): string {
+  return error.issues
+    .map((issue) => `  - ${issue.path.join(".") || "(root)"}: ${issue.message}`)
+    .join("\n");
+}
+
+function parseOrThrow<T extends z.ZodType>(schema: T, input: unknown): z.infer<T> {
+  const result = schema.safeParse(input);
+  if (!result.success) {
+    throw new Error(
+      `❌ Invalid environment variables:\n${formatIssues(result.error)}\n` +
+        "See .env.example for the required variables.",
+    );
+  }
+  return result.data;
+}
+
+function createEnv(): Env {
+  if (skipValidation) {
+    return { ...process.env, ...clientRuntime } as unknown as Env;
+  }
+
+  const client = parseOrThrow(clientSchema, clientRuntime);
+  if (!isServer) {
+    // In the browser only client variables exist; guard against accidental
+    // use of server secrets in client components.
+    return new Proxy(client as Env, {
+      get(target, prop) {
+        if (
+          typeof prop === "string" &&
+          !(prop in clientSchema.shape) &&
+          prop in serverSchema.shape
+        ) {
+          throw new Error(`❌ Server environment variable "${prop}" accessed on the client.`);
+        }
+        return Reflect.get(target, prop);
+      },
+    });
+  }
+
+  const server = parseOrThrow(serverSchema, {
+    DATABASE_URL: process.env.DATABASE_URL,
+    SITE_INDEXABLE: process.env.SITE_INDEXABLE,
+    NODE_ENV: process.env.NODE_ENV,
+  });
+  return { ...server, ...client };
+}
+
+export const env: Env = createEnv();
+
+/** Whether search engines may index the site (production launch only). */
+export const isIndexable = (): boolean => env.SITE_INDEXABLE === "true";

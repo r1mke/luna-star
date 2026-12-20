@@ -26,3 +26,8 @@ Thumbs.db
 !.vscode/extensions.json
 __pycache__/
 *.pyc
+
+# prisma generated client
+src/generated/
+blob-report/
+playwright/.cache/

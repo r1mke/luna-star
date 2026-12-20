@@ -1,0 +1,19 @@
+// Prisma schema for the Mavi Star webshop.
+// Column lengths (@db.VarChar(n)) MUST match src/shared/limits.ts;
+// src/shared/limits.consistency.test.ts enforces this.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Key/value store for shop settings editable from the admin panel.
+model Setting {
+  key       String   @id @db.VarChar(64)
+  value     String   @db.VarChar(2000)
+  updatedAt DateTime @updatedAt
+}

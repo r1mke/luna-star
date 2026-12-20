@@ -1,0 +1,194 @@
+name: CI/CD
+
+# Every push to any branch runs the full pipeline.
+# Deploy happens ONLY when verification passes:
+#   branch != main → preview DB migrations + Vercel preview
+#   main           → production DB migrations + Vercel production
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  verify:
+    name: verify (typecheck · lint · tests · build · e2e)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: mavistar
+          POSTGRES_PASSWORD: mavistar
+          POSTGRES_DB: mavistar
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mavistar"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://mavistar:mavistar@localhost:5432/mavistar
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      SITE_INDEXABLE: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Migrate test database
+        run: npx prisma migrate deploy
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Integration tests (database)
+        run: npm run test:integration
+
+      - name: Build
+        run: npm run build
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright (chromium)
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests (mobile · tablet · desktop)
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  deploy:
+    name: deploy (${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }})
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      TARGET: ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+    steps:
+      - name: Require Vercel token
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Secret VERCEL_TOKEN is missing - add it in GitHub → Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install
+        run: npm ci && npm i -g vercel@latest
+
+      - name: Pull Vercel environment
+        run: vercel pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+
+      # Production → Neon branch "main"; preview → Neon branch "preview".
+      - name: Migrate ${{ env.TARGET }} database
+        run: |
+          set -a; source ".vercel/.env.$TARGET.local"; set +a
+          if [ -n "${DATABASE_URL_UNPOOLED:-}" ]; then export DATABASE_URL="$DATABASE_URL_UNPOOLED"; fi
+          npx prisma migrate deploy
+
+      - name: Build
+        run: |
+          if [ "$TARGET" = "production" ]; then vercel build --prod --token="$VERCEL_TOKEN"
+          else vercel build --token="$VERCEL_TOKEN"; fi
+
+      - name: Deploy
+        id: deploy
+        run: |
+          if [ "$TARGET" = "production" ]; then
+            url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          else
+            url=$(vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Deploy ($TARGET): $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment preview URL on PR
+        if: env.TARGET == 'preview'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh pr list --head "${GITHUB_REF_NAME}" --json number --jq '.[0].number' || true)
+          if [ -n "$pr" ]; then
+            gh pr comment "$pr" --body "Preview za \`${GITHUB_SHA::7}\`: ${{ steps.deploy.outputs.url }}" --edit-last 2>/dev/null \
+              || gh pr comment "$pr" --body "Preview za \`${GITHUB_SHA::7}\`: ${{ steps.deploy.outputs.url }}"
+          fi
+
+  smoke:
+    name: smoke (live deployment)
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PLAYWRIGHT_BASE_URL: ${{ needs.deploy.outputs.url }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      SKIP_ENV_VALIDATION: "1"
+    steps:
+      - name: Skip protected preview without bypass secret
+        id: gate
+        run: |
+          if [ "${{ github.ref }}" != "refs/heads/main" ] && [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
+            echo "Preview is behind Vercel Deployment Protection and no bypass secret is set - skipping smoke." >> "$GITHUB_STEP_SUMMARY"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install
+        if: steps.gate.outputs.run == 'true'
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Smoke tests against ${{ needs.deploy.outputs.url }}
+        if: steps.gate.outputs.run == 'true'
+        run: npm run test:smoke
