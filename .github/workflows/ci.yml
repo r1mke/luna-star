@@ -54,8 +54,10 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Migrate test database
-        run: npx prisma migrate deploy
+      - name: Migrate and seed test database
+        run: |
+          npx prisma migrate deploy
+          SEED_CATALOG=true npm run db:seed
 
       - name: Typecheck
         run: npm run typecheck
