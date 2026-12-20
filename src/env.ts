@@ -25,6 +25,13 @@ const serverSchema = z.object({
   ),
   SITE_INDEXABLE: optional(z.enum(["true", "false"]).default("false")),
   NODE_ENV: optional(z.enum(["development", "test", "production"]).default("development")),
+  /** Encrypts session cookies (Auth.js). Required at production runtime; see authSecret(). */
+  AUTH_SECRET: optional(z.string().min(32, { error: "must be at least 32 characters" }).optional()),
+  /** Resend API key. Unset: e-mails go to the console (dev) / in-memory outbox (tests). */
+  RESEND_API_KEY: optional(
+    z.string().startsWith("re_", { error: "must start with re_" }).optional(),
+  ),
+  EMAIL_FROM: optional(z.string().min(3).default("Mavi Star <onboarding@resend.dev>")),
 });
 
 const clientSchema = z.object({
@@ -94,11 +101,33 @@ function createEnv(): Env {
     DATABASE_URL: process.env.DATABASE_URL,
     SITE_INDEXABLE: process.env.SITE_INDEXABLE,
     NODE_ENV: process.env.NODE_ENV,
+    AUTH_SECRET: process.env.AUTH_SECRET,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    EMAIL_FROM: process.env.EMAIL_FROM,
   });
+  // A production server must never fall back to the dev secret. `next build`
+  // also runs with NODE_ENV=production but needs no secret, so it is exempt.
+  const isBuild = process.env.NEXT_PHASE === "phase-production-build";
+  if (server.NODE_ENV === "production" && !isBuild && !server.AUTH_SECRET) {
+    throw new Error(
+      "❌ Invalid environment variables:\n  - AUTH_SECRET: is required in production\n" +
+        "See .env.example for the required variables.",
+    );
+  }
   return { ...server, ...client };
 }
 
 export const env: Env = createEnv();
+
+/** Development/test-only fallback; production requires AUTH_SECRET (checked above). */
+const DEV_AUTH_SECRET = "dev-only-insecure-auth-secret-never-use-in-production";
+
+/** Secret for session cookies. Throws in production when AUTH_SECRET is missing. */
+export function authSecret(): string {
+  if (env.AUTH_SECRET) return env.AUTH_SECRET;
+  if (env.NODE_ENV === "production") throw new Error("AUTH_SECRET is required in production");
+  return DEV_AUTH_SECRET;
+}
 
 /** Whether search engines may index the site (production launch only). */
 export const isIndexable = (): boolean => env.SITE_INDEXABLE === "true";

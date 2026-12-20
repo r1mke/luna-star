@@ -28,6 +28,11 @@ enum UserRole {
   OWNER
 }
 
+enum AuthTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
 enum ProductStatus {
   DRAFT
   PUBLISHED
@@ -410,24 +415,29 @@ model City {
 // Customers
 // ---------------------------------------------------------------------------
 
-/// Customers and admin staff. Auth.js tables are added in phase 3.
+/// Customers and admin staff. Sessions are Auth.js JWT cookies (Credentials
+/// provider); `sessionVersion` is embedded in the token and bumped to revoke
+/// every session of the user (password reset).
 model User {
-  id            String    @id @default(cuid())
+  id             String    @id @default(cuid())
   /// Always stored lower-case (CHECK constraint).
-  email         String    @unique @db.VarChar(254)
-  name          String?   @db.VarChar(80)
+  email          String    @unique @db.VarChar(254)
+  name           String?   @db.VarChar(80)
   /// E.164, e.g. +38762888929
-  phone         String?   @db.VarChar(20)
-  role          UserRole  @default(CUSTOMER)
-  passwordHash  String?   @db.VarChar(255)
-  emailVerified DateTime? @db.Timestamptz(3)
+  phone          String?   @db.VarChar(20)
+  role           UserRole  @default(CUSTOMER)
+  passwordHash   String?   @db.VarChar(255)
+  emailVerified  DateTime? @db.Timestamptz(3)
   /// "Problematičan kupac" (e.g. refused deliveries).
-  isFlagged     Boolean   @default(false)
-  flaggedReason String?   @db.VarChar(500)
-  isBlocked     Boolean   @default(false)
-  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+  isFlagged      Boolean   @default(false)
+  flaggedReason  String?   @db.VarChar(500)
+  isBlocked      Boolean   @default(false)
+  /// Incremented to invalidate all existing sessions (CHECK >= 0).
+  sessionVersion Int       @default(0)
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 
+  authTokens       AuthToken[]
   addresses        Address[]
   orders           Order[]
   wishlistItems    WishlistItem[]
@@ -438,6 +448,23 @@ model User {
   stockMovements   StockMovement[]
 
   @@index([role])
+}
+
+/// Single-use e-mail verification / password reset token. Only the SHA-256
+/// hash (hex) is stored; the raw token exists only in the e-mailed link.
+/// Consumed by deleting the row inside the transaction of the protected action.
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String
+  type      AuthTokenType
+  tokenHash String        @unique @db.Char(64)
+  expiresAt DateTime      @db.Timestamptz(3)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([expiresAt])
 }
 
 model Address {
