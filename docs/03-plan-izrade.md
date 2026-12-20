@@ -42,7 +42,7 @@ push (bilo koja grana) ──► GitHub Actions
    4. smoke   : kratki Playwright test na upravo deployanom linku (stranica radi, nema 500)
 ```
 - **Vercel ne deploya sam:** automatski Git deploy je isključen (`vercel.json → git.deploymentEnabled: false`), pa deploy radi isključivo pipeline. **Ništa što padne na provjerama ne može doći na sajt.**
-- **Zaštita grane `main`:** promjene ulaze samo kroz Pull Request sa zelenim provjerama; nema force-pusha ni direktnog pusha.
+- **Zaštita grane `main`:** promjene ulaze samo kroz Pull Request sa zelenim provjerama; nema force-pusha ni direktnog pusha. Repo je **privatan**, a GitHub Free za privatne repozitorije ne nudi tehničku zaštitu grana. Zato to pravilo provodi supervizor (merge isključivo `gh pr merge` nakon zelenog CI-ja). **Deploy je svejedno tehnički blokiran** bez zelenih provjera, jer je u istom pipelineu. Uz GitHub Pro zaštita se može uključiti i na GitHubu.
 - **Baza po okruženju:** lokalno Docker Postgres; CI ima svoj privremeni Postgres; preview i produkcija koriste Neon. Kasnije svaki PR dobija svoju Neon granu baze.
 - **Do lansiranja** produkcija radi na `*.vercel.app` adresi s `noindex` (robots + `X-Robots-Tag`), da Google ne indeksira testni sajt.
 - Tajne (Vercel token, URL baze) su u GitHub Secrets i Vercel Environment Variables, nikad u kodu.
