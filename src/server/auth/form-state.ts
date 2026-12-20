@@ -20,6 +20,7 @@ export const AUTH_TEXT = {
     "Ako postoji nalog s ovom adresom, poslali smo vam e-mail s linkom za novu lozinku. Link vrijedi 1 sat.",
   resendSent: "Ako postoji nepotvrđen nalog s ovom adresom, poslali smo novi e-mail za potvrdu.",
   invalidLink: "Link nije ispravan, već je iskorišten ili je istekao. Zatražite novi.",
+  verifyFailed: "Pogrešna lozinka ili link nije ispravan, već je iskorišten ili je istekao.",
   passwordChanged: "Lozinka je promijenjena. Odjavljeni ste sa svih uređaja, prijavite se ponovo.",
   fixErrors: "Provjerite označena polja.",
 } as const;

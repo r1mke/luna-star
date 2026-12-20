@@ -71,7 +71,7 @@ describe.skipIf(!reachable)("server/auth", () => {
 
   async function verifiedUser(email: string, data: Record<string, unknown> = {}) {
     await svc.registerUser(register(email), { ip: ip() });
-    await svc.verifyEmail(tokenFrom(outbox.to(email).at(-1)!.text));
+    await svc.verifyEmail(tokenFrom(outbox.to(email).at(-1)!.text), PASSWORD, { ip: ip() });
     outbox.clear();
     return db.user.update({ where: { email }, data });
   }
@@ -98,20 +98,26 @@ describe.skipIf(!reachable)("server/auth", () => {
       // Only the hash is stored.
       expect(await db.authToken.count({ where: { tokenHash: raw } })).toBe(0);
 
-      expect(await svc.verifyEmail(raw)).toEqual({ status: "ok", linkedOrders: 2 });
+      expect(await svc.verifyEmail(raw, PASSWORD, { ip: ip() })).toEqual({
+        status: "ok",
+        linkedOrders: 2,
+      });
       expect((await db.user.findUniqueOrThrow({ where: { email } })).emailVerified).not.toBeNull();
       expect(await db.order.count({ where: { userId: user.id } })).toBe(2);
       expect(await db.order.count({ where: { userId: null } })).toBe(1);
 
       // Single use.
-      expect(await svc.verifyEmail(raw)).toEqual({ status: "invalid" });
+      expect(await svc.verifyEmail(raw, PASSWORD, { ip: ip() })).toEqual({ status: "invalid" });
       expect(await db.emailLog.count({ where: { to: email, status: "SENT" } })).toBe(1);
     });
 
     it("concurrent use of one verification link succeeds once", async () => {
       await svc.registerUser(register("dupla@example.com"), { ip: ip() });
       const raw = tokenFrom(outbox.to("dupla@example.com")[0]!.text);
-      const results = await Promise.all([svc.verifyEmail(raw), svc.verifyEmail(raw)]);
+      const results = await Promise.all([
+        svc.verifyEmail(raw, PASSWORD, { ip: ip() }),
+        svc.verifyEmail(raw, PASSWORD, { ip: ip() }),
+      ]);
       expect(results.filter((r) => r.status === "ok")).toHaveLength(1);
     });
 
@@ -139,8 +145,12 @@ describe.skipIf(!reachable)("server/auth", () => {
       const mails = outbox.to(email);
       expect(mails.map((m) => m.templateKey)).toEqual(["auth.verify-email", "auth.verify-email"]);
       // Only the newest link works.
-      expect(await svc.verifyEmail(tokenFrom(mails[0]!.text))).toEqual({ status: "invalid" });
-      expect((await svc.verifyEmail(tokenFrom(mails[1]!.text))).status).toBe("ok");
+      expect(await svc.verifyEmail(tokenFrom(mails[0]!.text), PASSWORD, { ip: ip() })).toEqual({
+        status: "invalid",
+      });
+      expect(
+        (await svc.verifyEmail(tokenFrom(mails[1]!.text), PASSWORD, { ip: ip() })).status,
+      ).toBe("ok");
     });
 
     it("expired verification links are rejected", async () => {
@@ -156,7 +166,7 @@ describe.skipIf(!reachable)("server/auth", () => {
           expiresAt: new Date(Date.now() - 86_400_000),
         },
       });
-      expect(await svc.verifyEmail(raw)).toEqual({ status: "invalid" });
+      expect(await svc.verifyEmail(raw, PASSWORD, { ip: ip() })).toEqual({ status: "invalid" });
     });
 
     it("resend verification answers the same for unknown, verified and unverified addresses", async () => {
@@ -167,6 +177,96 @@ describe.skipIf(!reachable)("server/auth", () => {
         expect(await svc.resendVerification(email, { ip: ip() })).toEqual({ status: "ok" });
       }
       expect(outbox.all().map((m) => m.to)).toEqual(["ceka@example.com"]);
+    });
+  });
+
+  describe("account pre-hijacking", () => {
+    const ATTACKER = "napadačeva lozinka";
+    const attackerRegisters = (email: string) =>
+      svc.registerUser(
+        register(email, { name: "Napadač", password: ATTACKER, confirmPassword: ATTACKER }),
+        { ip: ip() },
+      );
+
+    it("verification needs the registration password; a wrong one consumes nothing and links nothing", async () => {
+      const email = "zrtva@example.com";
+      await db.order.create({ data: { ...orderData("MS-000010"), email } });
+      await attackerRegisters(email);
+      const raw = tokenFrom(outbox.to(email)[0]!.text);
+
+      // The victim clicks the link and types their own (different) password.
+      expect(await svc.verifyEmail(raw, PASSWORD, { ip: ip() })).toEqual({ status: "invalid" });
+      const user = await db.user.findUniqueOrThrow({ where: { email } });
+      expect(user.emailVerified).toBeNull();
+      expect(await db.order.count({ where: { userId: user.id } })).toBe(0);
+      expect(await db.authToken.count({ where: { userId: user.id } })).toBe(1);
+
+      // Whoever chose the password can verify.
+      expect(await svc.verifyEmail(raw, ATTACKER, { ip: ip() })).toEqual({
+        status: "ok",
+        linkedOrders: 1,
+      });
+    });
+
+    it("re-registering an unverified address keeps the stored password and name", async () => {
+      const email = "zrtva2@example.com";
+      await attackerRegisters(email);
+      const before = await db.user.findUniqueOrThrow({ where: { email } });
+      await svc.registerUser(register(email), { ip: ip() });
+      const after = await db.user.findUniqueOrThrow({ where: { email } });
+      expect(after.passwordHash).toBe(before.passwordHash);
+      expect(after.name).toBe("Napadač");
+      expect(after.emailVerified).toBeNull();
+    });
+
+    it("the owner takes the account back with a password reset: verified, orders linked, attacker sessions end", async () => {
+      const email = "zrtva3@example.com";
+      await db.order.create({ data: { ...orderData("MS-000011"), email } });
+      await attackerRegisters(email);
+      // Worst case: the attacker somehow verified and is signed in.
+      await svc.verifyEmail(tokenFrom(outbox.to(email)[0]!.text), ATTACKER, { ip: ip() });
+      const attacker = await db.user.findUniqueOrThrow({ where: { email } });
+      session.current = { user: { id: attacker.id, sv: attacker.sessionVersion } };
+      expect(await guards.getCurrentUser()).not.toBeNull();
+
+      outbox.clear();
+      await svc.requestPasswordReset(email, { ip: ip() });
+      expect(
+        await svc.resetPassword(tokenFrom(outbox.to(email)[0]!.text), "vlasnikova nova lozinka"),
+      ).toEqual({ status: "ok" });
+
+      expect(await guards.getCurrentUser()).toBeNull();
+      expect(
+        await svc.authenticate({ email, password: ATTACKER, scope: "customer", ip: ip() }),
+      ).toEqual({ status: "invalid" });
+      expect(await db.order.count({ where: { userId: attacker.id } })).toBe(1);
+    });
+
+    it("reset verifies an unverified account and links its guest orders", async () => {
+      const email = "zrtva4@example.com";
+      await db.order.create({ data: { ...orderData("MS-000012"), email } });
+      await attackerRegisters(email);
+      outbox.clear();
+      await svc.requestPasswordReset(email, { ip: ip() });
+      await svc.resetPassword(tokenFrom(outbox.to(email)[0]!.text), "vlasnikova nova lozinka");
+      const user = await db.user.findUniqueOrThrow({ where: { email } });
+      expect(user.emailVerified).not.toBeNull();
+      expect(await db.order.count({ where: { userId: user.id } })).toBe(1);
+      // The attacker's verification link is useless now (password changed).
+      expect(await db.authToken.count({ where: { userId: user.id } })).toBeLessThanOrEqual(1);
+    });
+
+    it("password attempts on one link are rate limited (5 per 15 min per IP)", async () => {
+      const email = "zrtva5@example.com";
+      await attackerRegisters(email);
+      const raw = tokenFrom(outbox.to(email)[0]!.text);
+      const sameIp = "10.7.7.7";
+      for (let i = 0; i < 5; i++) {
+        expect((await svc.verifyEmail(raw, `pogađam ${i}`, { ip: sameIp })).status).toBe("invalid");
+      }
+      expect(await svc.verifyEmail(raw, ATTACKER, { ip: sameIp })).toEqual({
+        status: "rate_limited",
+      });
     });
   });
 

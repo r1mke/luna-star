@@ -17,6 +17,8 @@ export const AUTH_LIMITS = {
   forgotEmail: { limit: 3, windowMs: HOUR },
   resendIp: { limit: 10, windowMs: HOUR },
   resendEmail: { limit: 3, windowMs: HOUR },
+  /** Password attempts on one verification link, per IP. */
+  verifyEmail: { limit: 5, windowMs: 15 * MIN },
 } as const;
 
 export type AuthLimitName = keyof typeof AUTH_LIMITS;

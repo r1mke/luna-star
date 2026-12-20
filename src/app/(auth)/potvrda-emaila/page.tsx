@@ -38,7 +38,10 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
 
   if (token?.success) {
     return (
-      <AuthCard title="Potvrda e-maila" intro="Potvrđujemo vašu e-mail adresu…">
+      <AuthCard
+        title="Potvrda e-maila"
+        intro="Unesite lozinku koju ste odabrali pri registraciji da biste potvrdili e-mail adresu."
+      >
         <VerifyForm token={token.data} />
       </AuthCard>
     );

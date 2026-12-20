@@ -69,6 +69,12 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(LIMITS.PASSWORD_MAX),
 });
 
+/** E-mail verification: the link token plus the password chosen at registration. */
+export const verifyEmailSchema = z.object({
+  token: authTokenSchema,
+  password: z.string().min(1).max(LIMITS.PASSWORD_MAX),
+});
+
 export const emailOnlySchema = z.object({ email: emailSchema });
 
 export const resetPasswordSchema = z

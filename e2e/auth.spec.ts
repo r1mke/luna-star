@@ -93,6 +93,14 @@ test.describe("customer account", () => {
 
     const token = await issueVerificationToken(email);
     await page.goto(`/potvrda-emaila?token=${token}`);
+    // Verification needs the registration password (pre-hijacking defence).
+    await page.locator("input[name=password]").fill("neka druga lozinka");
+    await page.getByRole("button", { name: "Potvrdi e-mail" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: /./ })).toContainText(
+      "Pogrešna lozinka",
+    );
+    await page.locator("input[name=password]").fill(PASSWORD);
+    await page.getByRole("button", { name: "Potvrdi e-mail" }).click();
     await expect(page.getByText("E-mail adresa je potvrđena.")).toBeVisible();
 
     await login(page, "/prijava?redirect=%2F", email);
@@ -111,12 +119,18 @@ test.describe("customer account", () => {
     );
   });
 
-  test("used verification link shows an error and offers a new one", async ({ page }) => {
+  test("unknown verification link shows an error and offers a new one", async ({ page }) => {
     await page.goto(`/potvrda-emaila?token=${"x".repeat(43)}`);
+    await page.locator("input[name=password]").fill(PASSWORD);
+    await page.getByRole("button", { name: "Potvrdi e-mail" }).click();
     await expect(page.getByRole("alert").filter({ hasText: /./ })).toContainText(
-      "Link nije ispravan",
+      "link nije ispravan",
     );
-    await expect(page.getByRole("link", { name: "Pošalji novi link" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Pošaljite novi link" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Postavite novu" })).toHaveAttribute(
+      "href",
+      "/zaboravljena-lozinka",
+    );
   });
 
   test("forgot password gives the same answer for any address", async ({ page }) => {
@@ -160,7 +174,8 @@ test.describe("admin access", () => {
   test("staff logs in to the admin panel", async ({ page }) => {
     const email = uniqueEmail("radnik");
     await createVerifiedUser(email, "STAFF");
-    await login(page, "/admin/prijava", email);
+    // An off-site ?redirect= cannot leave /admin.
+    await login(page, "/admin/prijava?redirect=%2F%2Fevil.com%2Fadmin", email);
     await page.waitForURL("/admin");
     await expect(page.getByRole("heading", { level: 1, name: "Admin panel" })).toBeVisible();
   });

@@ -209,10 +209,41 @@ export async function registerUser(
   return { status: "ok" };
 }
 
-export type VerifyResult = { status: "ok"; linkedOrders: number } | { status: "invalid" };
+export type VerifyResult =
+  { status: "ok"; linkedOrders: number } | { status: "invalid" } | { status: "rate_limited" };
 
-/** Marks the e-mail verified and links guest orders, consuming the token in the same transaction. */
-export async function verifyEmail(rawToken: string): Promise<VerifyResult> {
+/**
+ * Verifies the e-mail only for someone who knows the account password.
+ *
+ * Pre-hijacking defence: anyone can register someone else's address with
+ * their own password. If clicking the link alone verified the account, the
+ * real owner would hand the attacker a verified account (with the owner's
+ * guest orders linked). Requiring the password means only the person who
+ * chose it can complete verification; the owner instead uses "forgot
+ * password", which replaces the password and ends the attacker's sessions.
+ *
+ * A wrong password leaves the token unused. On success the token is
+ * consumed in the same transaction that sets emailVerified and links orders.
+ */
+export async function verifyEmail(
+  rawToken: string,
+  password: string,
+  { ip }: { ip: string },
+): Promise<VerifyResult> {
+  if (!(await hitLimits([["verifyEmail", `${hashToken(rawToken)}:${ip}`]]))) {
+    return { status: "rate_limited" };
+  }
+  const token = await db.authToken.findUnique({
+    where: { tokenHash: hashToken(rawToken) },
+    select: { type: true, expiresAt: true, user: { select: { passwordHash: true } } },
+  });
+  const usable =
+    token && token.type === "EMAIL_VERIFICATION" && token.expiresAt > new Date() ? token : null;
+  const passwordOk = usable?.user.passwordHash
+    ? await verifyPassword(usable.user.passwordHash, password)
+    : await verifyAgainstDummy(password);
+  if (!usable || !passwordOk) return { status: "invalid" };
+
   return db.$transaction(async (tx) => {
     const userId = await consumeToken(tx, rawToken, "EMAIL_VERIFICATION");
     if (!userId) return { status: "invalid" as const };

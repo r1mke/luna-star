@@ -6,12 +6,12 @@ import { after } from "next/server";
 
 import { clientIp } from "@/server/rate-limit";
 import {
-  authTokenSchema,
   emailOnlySchema,
   fieldErrors,
   loginSchema,
   registerSchema,
   resetPasswordSchema,
+  verifyEmailSchema,
 } from "@/shared/schemas/auth";
 
 import { CredentialsSignin } from "next-auth";
@@ -105,10 +105,20 @@ export async function verifyEmailAction(
   _prev: AuthFormState,
   formData: FormData,
 ): Promise<AuthFormState> {
-  const token = authTokenSchema.safeParse(field(formData, "token"));
-  if (!token.success) return { status: "error", message: AUTH_TEXT.invalidLink };
-  const result = await verifyEmail(token.data);
-  if (result.status !== "ok") return { status: "error", message: AUTH_TEXT.invalidLink };
+  const parsed = verifyEmailSchema.safeParse({
+    token: field(formData, "token"),
+    password: field(formData, "password"),
+  });
+  if (!parsed.success) {
+    const errors = fieldErrors(parsed.error);
+    if (errors.token) return { status: "error", message: AUTH_TEXT.invalidLink };
+    return { status: "error", fieldErrors: errors };
+  }
+  const result = await verifyEmail(parsed.data.token, parsed.data.password, {
+    ip: await requestIp(),
+  });
+  if (result.status === "rate_limited") return { status: "error", message: AUTH_TEXT.rateLimited };
+  if (result.status !== "ok") return { status: "error", message: AUTH_TEXT.verifyFailed };
   const linked =
     result.linkedOrders > 0
       ? ` Ranije narudžbe s ovom adresom (${result.linkedOrders}) sada su vidljive u vašem nalogu.`
