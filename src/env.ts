@@ -41,8 +41,13 @@ const skipValidation =
 
 // Client vars must be referenced one by one (no destructuring of process.env)
 // so the bundler can inline them.
+// On Vercel, fall back to the project's production domain (system env var that
+// Vercel exposes to Next.js builds) until a custom domain is configured.
+const vercelProductionUrl = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL;
 const clientRuntime: Record<keyof ClientEnv, string | undefined> = {
-  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  NEXT_PUBLIC_SITE_URL:
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (vercelProductionUrl ? `https://${vercelProductionUrl}` : undefined),
 };
 
 function formatIssues(error: z.ZodError): string {

@@ -9,6 +9,8 @@ import { defineConfig, devices } from "@playwright/test";
  */
 const externalBaseURL = process.env.PLAYWRIGHT_BASE_URL;
 const baseURL = externalBaseURL ?? "http://localhost:3000";
+// Lets CI smoke tests through Vercel Deployment Protection on preview URLs.
+const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 
 export default defineConfig({
   testDir: "./e2e",
@@ -22,6 +24,9 @@ export default defineConfig({
     trace: "on-first-retry",
     screenshot: "only-on-failure",
     locale: "bs-BA",
+    extraHTTPHeaders: bypassSecret
+      ? { "x-vercel-protection-bypass": bypassSecret, "x-vercel-set-bypass-cookie": "true" }
+      : undefined,
   },
   projects: [
     {
