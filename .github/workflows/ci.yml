@@ -127,11 +127,14 @@ jobs:
         run: vercel pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
 
       # Production → Neon branch "main"; preview → Neon branch "preview".
-      - name: Migrate ${{ env.TARGET }} database
+      - name: Migrate and seed ${{ env.TARGET }} database
         run: |
           set -a; source ".vercel/.env.$TARGET.local"; set +a
           if [ -n "${DATABASE_URL_UNPOOLED:-}" ]; then export DATABASE_URL="$DATABASE_URL_UNPOOLED"; fi
           npx prisma migrate deploy
+          # Idempotent: only creates missing rows, never overwrites admin edits.
+          # SEED_CATALOG=true until launch (test catalog also on production; removed in phase 8).
+          SEED_CATALOG=true npm run db:seed
 
       - name: Build
         run: |

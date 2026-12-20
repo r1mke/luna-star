@@ -33,7 +33,12 @@ export default defineConfig({
           name: "integration",
           environment: "node",
           include: ["src/**/*.integration.test.ts"],
-          setupFiles: ["dotenv/config"],
+          // Integration tests use a separate database (<name>_test, created and
+          // migrated by the global setup) because they truncate every table.
+          globalSetup: ["src/server/testing/integration-global-setup.ts"],
+          setupFiles: ["src/server/testing/integration-setup.ts"],
+          testTimeout: 30_000,
+          hookTimeout: 60_000,
           // Integration tests share one database; run files sequentially.
           fileParallelism: false,
         },
