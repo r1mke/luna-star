@@ -3,7 +3,7 @@
 Svaka faza i odluka se bilježi ovdje, najnovije na vrhu sekcije „Dnevnik”.
 
 ## Trenutna faza
-**Faza 1 završena, Milestone M1 predan.** Sljedeće: Faze 2 (shop), 3 (nalozi) i 4 (admin) paralelno, nakon odobrenja
+**Plan izrade** (`docs/03-plan-izrade.md`) čeka odobrenje i naloge za servise
 
 Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo samo vlasniku dok se ne podijeli)
 
@@ -11,8 +11,8 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 |---|---|---|
 | 0 | Analiza, moduli, tehnologije, pitanja | 🟢 uglavnom gotovo (ostala manja pitanja) |
 | 1 | Dizajn: shop (4 ekrana) i admin (4 ekrana) | 🟢 prihvaćeno (mockup v3) |
-| 2 | Plan izrade (zadaci po agentima, redoslijed, kriteriji prihvatanja) | 🟢 odobren (v2 sa CI/CD i validacijom) |
-| 3 | Izrada | 🟡 F0 ✅, F1 ✅ (M1); F2–F4 čekaju odobrenje |
+| 2 | Plan izrade (zadaci po agentima, redoslijed, kriteriji prihvatanja) | 🟡 `docs/03-plan-izrade.md` v1 čeka odobrenje |
+| 3 | Izrada | ⚪ čeka |
 | 4 | Testiranje, SEO provjera, lansiranje | ⚪ čeka |
 
 ## Odluke
@@ -40,9 +40,6 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 | 2026-12-20 | **E-mail obavezan na checkoutu** | Odgovor klijenta: sve obavijesti idu e-mailom |
 | 2026-12-20 | **Bez Figme**: dizajn se potvrđuje na Design platnu, a konačni dizajn je sama aplikacija | Odgovor klijenta |
 | 2026-12-20 | Dizajn (shop v2/v3 + admin v2) prihvaćen kao osnova za izradu | Korisnik zatražio plan izrade |
-| 2026-12-20 | Svaki push prolazi CI pipeline; deploy (preview/produkcija) samo nakon zelenih provjera, automatski | Zahtjev klijenta |
-| 2026-12-20 | Validacija iz jednog izvora (`limits.ts` + zod šeme), usklađena kroz bazu, server i frontend, s testom usklađenosti | Zahtjev klijenta |
-| 2026-12-20 | Repo **privatan** (github.com/r1mke/mavi-star). Zaštita grane `main` nije dostupna na GitHub Free za privatne repoe, pa je provodi proces; deploy je i dalje vezan za zelen pipeline | Zahtjev klijenta + ograničenje GitHub plana |
 
 ## Pitanja za klijenta (otvorena)
 1. Logo: postoji li vektorska verzija (SVG/AI/PDF) ili PNG s providnom pozadinom?
@@ -58,49 +55,20 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 
 ## Dnevnik
 
-### 2026-12-20: Faza 1 završena, Milestone M1
-- **PR #2 (domen)** spojen: 420 testova, pokrivenost src/domain 100% linija i 99% grana.
-- **PR #3 (podaci)** spojen: 29 modela, CHECK ograničenja, atomska zaliha, idempotentni seed. Supervizor dodao seed u pipeline i test usklađenosti enum vrijednosti domen ↔ baza. Ukupno 514 unit, 38 integracijskih i 24 E2E testa.
-- **Test konkurentnosti:** od 20 istovremenih narudžbi za 1 komad prolazi tačno 1; kod zalihe 5 prolazi tačno 5.
-- **Produkcija:** pipeline zelen, a Neon `main` je napunjen (22 kategorije, 136 gradova, 11 artikala, 213 varijanti, 37 fotografija, 3 sniženja, 1 komplet). Health je `ok`, a fotografije se serviraju.
-- **M1 provjera** (stvarna baza + stvarni domen):
-  - nedjelja: muške majice −20%, haljina −10 KM;
-  - utorak: „Akcija utorkom” −30% (dukserica 39,90 → 27,90 KM, džemper 44,90 → 31,40 KM);
-  - komplet dukserica + jakna = 95,00 KM, i kad je utorkom jeftiniji od pojedinačnih cijena;
-  - dostava Kakanj 0 KM, BiH 10 KM.
-- **Git:** autor commitova za ovaj repo je r1mke (`158613619+r1mke@users.noreply.github.com`; ranije je e-mail bio vezan za drugi GitHub nalog, pa je Vercel Hobby blokirao deploy). Odluka korisnika: koristi se samo r1mke.
-- **Za kasnije:**
-  - tri grada s nepotvrđenim poštanskim brojem (Usora, Istočni Stari Grad, Krupa na Uni);
-  - pretraga s č/ć/š/ž/đ (F2);
-  - `sslmode=verify-full` u konekciji (upozorenje drajvera pg);
-  - provjera kvačica u fontu naslova.
-
-### 2026-12-20: start Faze 1
-- Korisnik odobrio Fazu 1. Podijeljena je na dva paralelna agenta s razdvojenim folderima:
-  - **Domen** (`src/domain`): novac u feninzima, zaokruživanje na 10 feninga, popusti (najpovoljniji, bez zbrajanja; sedmični po sarajevskom vremenu), kompleti (samo kad su povoljniji za kupca), dostava, state machine narudžbe i zamjene/povrata, rok 14 dana. Cilj: pokrivenost ≥ 90%.
-  - **Podaci** (`prisma`, `src/server`, `limits.ts`): kompletna shema, CHECK ograničenja u bazi, test usklađenosti za svaku VarChar kolonu, atomska zaliha s dnevnikom kretanja, test konkurentnosti (20 narudžbi za 1 komad), idempotentni seed (osnovni podaci + testni katalog).
-- Supervizor je fiksirao zajedničke nazive enum vrijednosti, da se domen i baza poklope.
-
-### 2026-12-20: start izrade, Faza 0
-- Plan v2: dodani CI/CD (svaki push → verify → deploy → smoke) i jedinstvena validacija kroz bazu, server i frontend.
-- Git repo inicijalizovan, a **privatni** GitHub repo kreiran: https://github.com/r1mke/mavi-star. Dodan projektni `CLAUDE.md` s pravilima za agente.
-- Vercel projekat `mavi-star` kreiran i povezan (bez Git auto-deploya; deploy radi pipeline). GitHub varijable `VERCEL_ORG_ID` i `VERCEL_PROJECT_ID` su postavljene, a `SITE_INDEXABLE=false` na svim Vercel okruženjima.
-- Pokrenut agent **Temelj** (F0) u izolovanom worktree-u: Next.js, Tailwind tokeni, Prisma + Docker Postgres, kostur validacije s testom usklađenosti, UI primitive, Playwright na 3 veličine ekrana.
-- Supervizor pripremio GitHub Actions workflow (verify → deploy → smoke). Ubacuje se nakon pregleda rada agenta.
-- Korisnik dodao `VERCEL_TOKEN` (GitHub Secrets) i Neon bazu preko Vercela. Provjereno: secret postoji, `DATABASE_URL` i `DATABASE_URL_UNPOOLED` su na svim okruženjima, regija je **eu-central-1 (Frankfurt)**.
-- Korisnik dodao `VERCEL_AUTOMATION_BYPASS_SECRET` (provjereno), pa smoke testovi rade i na zaključanim preview linkovima. Playwright šalje header `x-vercel-protection-bypass` kad je ključ postavljen.
-- **Neon grana `preview`** napravljena (neonctl, korisnik odobrio prijavu). Vercel: Production i Development → Neon `main`, Preview → Neon `preview` (`DATABASE_URL` i `DATABASE_URL_UNPOOLED`, provjereno po endpointu).
-  - Incident: `vercel env rm … preview` je obrisao varijablu iz **sva tri** okruženja, jer je bila jedan zapis. Odmah je vraćena po okruženju, a produkcija bez baze nije bila ni jednom deployana. Pouka: varijable koje dijele okruženja mijenjati kao rm + add po okruženju.
-- **Agent Temelj završio F0** (grana `f0/temelj`): Next.js 16.5, React 19.3, Tailwind 4.3, Prisma 7.10 (stabilna; 8 je tek RC), zod 4.6, Vitest 5, Playwright 1.66. Lokalno: 82 unit + 3 integracijska + 24 E2E testa zelena.
-- Supervizorski pregled i ispravke:
-  - `/api/health` vraća 503 kad baza nije dostupna;
-  - adresa sajta pada na Vercel produkcijsku domenu;
-  - Playwright šalje bypass header;
-  - dodani `vercel.json` (fra1, bez Git auto-deploya) i GitHub Actions pipeline;
-  - migracije se pokreću i za preview granu.
-- PR #1: pipeline zelen. Verify je pokrenuo 24 E2E testa, preview deploy je migrirao Neon granu `preview`, a smoke na živom preview linku je prošao 9/9. PR spojen u `main`.
-- **Produkcija automatski deployana** kroz pipeline: https://mavi-star.vercel.app. Health je `ok` / db `ok`, `X-Robots-Tag: noindex` je aktivan, a migracije su primijenjene na Neon `main`.
-- Za provjeru: agent primjećuje da Cormorant Garamond u headless Chromiumu crta kvačice (č ć š) previsoko. Provjeriti u pravom pregledniku na preview linku.
+### 2026-12-20: Faze 2–4, talas 1
+- Korisnik odobrio nastavak razvoja.
+- Supervizor napisao zajedničke module (PR #5, 528 unit testova):
+  - `getPricingContext()` (popusti, kompleti, stablo kategorija, keširano);
+  - `getShopSettings()` i centralni `CACHE_TAGS`;
+  - korpa u localStorage (samo ID i količina, nikad cijena);
+  - `rateLimit()` (in-memory; Upstash u F7, isti potpis).
+- Lokalni `.env` za glavni folder (Docker baza `mavistar`, migrirana i napunjena).
+- Pokrenuta 4 agenta u odvojenim worktree-ovima, svaki sa svojom bazom (`mavistar_shopa`, `_shopb`, `_shopc`, `_auth`) i zajedničkim pravilima:
+  - **Shop-A** (`f2/shop-a`): layout, megameni, mobilni meni, početna iz sekcija, kartica proizvoda, kategorije s filterima i sortiranjem po stvarnoj (sniženoj) cijeni, /akcija, /novo;
+  - **Shop-B** (`f2/shop-b`): stranica proizvoda (boja → slike, veličine, SKU i URL; swipe galerija; fiksno dugme na mobitelu; komplet), pretraga neosjetljiva na č/ć/š/ž/đ s prijedlozima;
+  - **Shop-C** (`f2/shop-c`): korpa sa serverskim cijenama, checkout (e-mail obavezan, grad → zona, honeypot, rate limit), `placeOrder` u jednoj transakciji s atomskom zalihom, zaštita od promjene cijene i potvrda bez IDOR-a; info stranice;
+  - **Auth** (`f3/auth`): registracija s potvrdom e-maila, prijava i reset lozinke s generičkim porukama, povezivanje ranijih gost-narudžbi, admin uloge i zaštita `/admin`, CLI za kreiranje vlasnika, e-mail transport (Resend/dev) i centralni escape.
+- Sljedeći talas (nakon pregleda): portal kupca i zamjene (F3.3–3.4), admin moduli (F4).
 
 ### 2026-12-20: plan izrade v1
 - Napisan `docs/03-plan-izrade.md`:

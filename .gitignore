@@ -31,3 +31,6 @@ __pycache__/
 src/generated/
 blob-report/
 playwright/.cache/
+
+# Claude Code agent worktrees
+.claude/worktrees/

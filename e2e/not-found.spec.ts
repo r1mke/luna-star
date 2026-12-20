@@ -12,5 +12,6 @@ test("unknown URL shows the branded Bosnian 404 page", async ({ page }) => {
   await expect(homeLink).toBeVisible();
   await homeLink.click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Vaš stil, naš izbor." })).toBeVisible();
+  // The home h1 is the admin-editable hero title.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });

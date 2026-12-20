@@ -61,6 +61,13 @@ export const LIMITS = {
   EMAIL_PROVIDER_ID_MAX: 100,
   EMAIL_ERROR_MAX: 1000,
   PASSWORD_HASH_MAX: 255,
+  /** Shop search box / `?q=` (not stored, no DB column). */
+  SEARCH_QUERY_MAX: 100,
+  /** Plain-text password (before hashing). No composition rules. */
+  PASSWORD_MIN: 10,
+  PASSWORD_MAX: 128,
+  /** SHA-256 hex digest of an auth token (`@db.Char`). */
+  TOKEN_HASH_LENGTH: 64,
 
   // --- numeric bounds (money in feninga: 1 KM = 100) ----------------------
   /** Smallest price of anything sold (0,01 KM). */
@@ -70,6 +77,8 @@ export const LIMITS = {
   STOCK_MAX: 100_000,
   /** Max pieces of one variant on one order line / exchange line. */
   QUANTITY_MAX: 20,
+  /** Max distinct variants in one cart / order. */
+  CART_LINES_MAX: 50,
   DISCOUNT_PERCENT_MIN: 1,
   DISCOUNT_PERCENT_MAX: 90,
 } as const;
