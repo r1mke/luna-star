@@ -72,6 +72,8 @@ export const LIMITS = {
   STOCK_MAX: 100_000,
   /** Max pieces of one variant on one order line / exchange line. */
   QUANTITY_MAX: 20,
+  /** Max distinct variants in one cart / order. */
+  CART_LINES_MAX: 50,
   DISCOUNT_PERCENT_MIN: 1,
   DISCOUNT_PERCENT_MAX: 90,
 } as const;
