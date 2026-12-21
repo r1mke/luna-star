@@ -43,10 +43,10 @@ export async function renameSizeSystem(id: string, name: string): Promise<void> 
 
 export async function deleteSizeSystem(id: string): Promise<void> {
   await db.$transaction(async (tx) => {
-    const [products, categories] = await Promise.all([
-      tx.product.count({ where: { sizeSystemId: id } }),
-      tx.category.count({ where: { sizeSystemId: id } }),
-    ]);
+    const [products, categories] = [
+      await tx.product.count({ where: { sizeSystemId: id } }),
+      await tx.category.count({ where: { sizeSystemId: id } }),
+    ];
     if (products + categories > 0) {
       throw new CatalogError(ATTRIBUTE_MESSAGES.systemInUse(products, categories));
     }

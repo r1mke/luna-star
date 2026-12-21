@@ -100,11 +100,11 @@ export async function setProductStatus(id: string, status: ProductStatus): Promi
 export async function deleteProduct(id: string): Promise<void> {
   const urls = await db.$transaction(async (tx) => {
     await lockProduct(tx, id);
-    const [orders, bundles, images] = await Promise.all([
-      tx.orderItem.count({ where: { productId: id } }),
-      tx.bundleItem.count({ where: { productId: id } }),
-      tx.productImage.findMany({ where: { productId: id }, select: { url: true } }),
-    ]);
+    const [orders, bundles, images] = [
+      await tx.orderItem.count({ where: { productId: id } }),
+      await tx.bundleItem.count({ where: { productId: id } }),
+      await tx.productImage.findMany({ where: { productId: id }, select: { url: true } }),
+    ];
     if (orders > 0) throw new CatalogError(PRODUCT_MESSAGES.hasOrders);
     if (bundles > 0) throw new CatalogError(PRODUCT_MESSAGES.inBundle);
     await deleteVariants(tx, { productId: id }, PRODUCT_MESSAGES.hasOrders);

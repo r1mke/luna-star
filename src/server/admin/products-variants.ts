@@ -41,10 +41,10 @@ export async function deleteVariants(
 ): Promise<void> {
   const ids = (await tx.variant.findMany({ where, select: { id: true } })).map((v) => v.id);
   if (ids.length === 0) return;
-  const [orders, exchanges] = await Promise.all([
-    tx.orderItem.count({ where: { variantId: { in: ids } } }),
-    tx.exchangeRequestItem.count({ where: { newVariantId: { in: ids } } }),
-  ]);
+  const [orders, exchanges] = [
+    await tx.orderItem.count({ where: { variantId: { in: ids } } }),
+    await tx.exchangeRequestItem.count({ where: { newVariantId: { in: ids } } }),
+  ];
   if (orders + exchanges > 0) throw new CatalogError(refusal);
   try {
     await tx.stockMovement.deleteMany({
@@ -85,8 +85,8 @@ async function createVariants(
 export async function addProductColor(productId: string, colorId: string): Promise<void> {
   await db.$transaction(async (tx) => {
     await lockProduct(tx, productId);
-    const [product, color, last, existing] = await Promise.all([
-      tx.product.findUniqueOrThrow({
+    const [product, color, last, existing] = [
+      await tx.product.findUniqueOrThrow({
         where: { id: productId },
         select: {
           id: true,
@@ -96,10 +96,13 @@ export async function addProductColor(productId: string, colorId: string): Promi
           },
         },
       }),
-      tx.color.findUniqueOrThrow({ where: { id: colorId }, select: { id: true, name: true } }),
-      tx.productColor.aggregate({ where: { productId }, _max: { position: true } }),
-      tx.productColor.count({ where: { productId, colorId } }),
-    ]);
+      await tx.color.findUniqueOrThrow({
+        where: { id: colorId },
+        select: { id: true, name: true },
+      }),
+      await tx.productColor.aggregate({ where: { productId }, _max: { position: true } }),
+      await tx.productColor.count({ where: { productId, colorId } }),
+    ];
     if (existing > 0) throw new CatalogError(VARIANT_MESSAGES.colorExists);
     if (product.sizeSystem.sizes.length === 0) throw new CatalogError(VARIANT_MESSAGES.noSizes);
     await tx.productColor.create({
@@ -160,20 +163,20 @@ export async function addVariant(
 ): Promise<void> {
   await db.$transaction(async (tx) => {
     await lockProduct(tx, productId);
-    const [link, size, existing] = await Promise.all([
-      tx.productColor.findUnique({
+    const [link, size, existing] = [
+      await tx.productColor.findUnique({
         where: { productId_colorId: { productId, colorId } },
         select: {
           color: { select: { id: true, name: true } },
           product: { select: { id: true, name: true, sizeSystemId: true } },
         },
       }),
-      tx.size.findUnique({
+      await tx.size.findUnique({
         where: { id: sizeId },
         select: { id: true, label: true, systemId: true },
       }),
-      tx.variant.count({ where: { productId, colorId, sizeId } }),
-    ]);
+      await tx.variant.count({ where: { productId, colorId, sizeId } }),
+    ];
     if (!link) throw new CatalogError(VARIANT_MESSAGES.colorMissing);
     if (!size || size.systemId !== link.product.sizeSystemId) {
       throw new CatalogError(VARIANT_MESSAGES.wrongSize);
