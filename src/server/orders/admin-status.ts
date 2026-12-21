@@ -79,9 +79,7 @@ export async function changeOrderStatus(
   });
 
   if (result.ok) {
-    // Only the cancellation reason is meant for the customer; other notes stay internal.
-    const customerNote = to === "CANCELLED" ? change.reason : null;
-    await notifySafely(() => onOrderStatusChanged({ orderId, from, to, note: customerNote }));
+    await notifySafely(() => onOrderStatusChanged({ orderId, from, to }));
   }
   return result;
 }

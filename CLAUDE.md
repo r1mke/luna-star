@@ -15,7 +15,7 @@ src/domain/          PURE poslovna logika (cijene, popusti, dostava, statusi). B
 src/server/          I/O: baza (Prisma), e-mail, upload, rate limit; poziva domain
 src/shared/          kod dijeljen klijent/server: limits.ts, schemas/ (zod), format.ts
 src/components/ui/   osnovne UI komponente
-src/emails/          React Email šabloni
+src/emails/          e-mail tekstovi (templates.ts) i renderer u HTML/tekst
 prisma/              shema, migracije, seed
 e2e/                 Playwright testovi
 ```

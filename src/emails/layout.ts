@@ -3,7 +3,7 @@ import { escapeHtml } from "@/server/email/escape";
 /**
  * Brand e-mail shell (table layout + inline styles for e-mail clients).
  * `bodyHtml` must already be escaped — build it with `escapeHtml` / `p()` /
- * `button()` below. Phase 5 may replace this with React Email templates.
+ * `button()` below. Editable texts are turned into it by render.ts.
  */
 const NAVY = "#16213A";
 const CREAM = "#F6F1E9";
@@ -23,7 +23,7 @@ export function emailLayout({ title, bodyHtml }: { title: string; bodyHtml: stri
 <span style="color:#B8914A;font-size:16px" aria-hidden="true">&#10022;</span>
 </td></tr>
 <tr><td style="padding:32px;font-size:15px;line-height:1.6">
-<h1 style="margin:0 0 16px;font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:500">${escapeHtml(title)}</h1>
+<h1 style="margin:0 0 16px;font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;line-height:1.25;font-weight:500">${escapeHtml(title)}</h1>
 ${bodyHtml}
 </td></tr>
 <tr><td style="padding:20px 32px;border-top:1px solid ${LINE};font-size:12px;color:${MUTED};text-align:center">

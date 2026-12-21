@@ -12,7 +12,7 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 | 0 | Analiza, moduli, tehnologije, pitanja | 🟢 uglavnom gotovo (ostala manja pitanja) |
 | 1 | Dizajn: shop (4 ekrana) i admin (4 ekrana) | 🟢 prihvaćeno (mockup v3) |
 | 2 | Plan izrade (zadaci po agentima, redoslijed, kriteriji prihvatanja) | 🟢 `docs/03-plan-izrade.md` v2, u primjeni |
-| 3 | Izrada | 🟡 F0, F1, F2 i F3.1–3.2 spojeni u `main`; F3.3–3.4 i F4 završeni, PR otvoren; F5–F8 čekaju |
+| 3 | Izrada | 🟡 F0–F4 spojeni u `main`; F5 (e-mailovi) završen na grani `f5/emailovi`; F6–F8 čekaju |
 | 4 | Testiranje, SEO provjera, lansiranje | ⚪ čeka |
 
 ## Odluke
@@ -58,6 +58,16 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 - Adresa/telefon, domena, kurir/dostava, pravila zamjene, veličine, nalozi, dodatne funkcije, fotografije: vidi tabelu „Odluke”.
 
 ## Dnevnik
+
+### 2026-12-21: Faza 5, e-mail obavijesti
+- PR #8 (portal i admin) spojen u `main` uz odobrenje klijenta.
+- 16 obavijesti: narudžba (primljena, potvrđena, poslana, isporučena, otkazana), zamjena/povrat (primljen, odobren s rokom, odbijen, istekao, poslano, isplaćeno), nalog (potvrda, lozinka, dobrodošlica) i dvije obavijesti osoblju.
+- Šalju se nakon odgovora stranice, pa ne usporavaju narudžbu, a greška u slanju ne obara akciju. Svaki pokušaj se bilježi uz narudžbu.
+- Admin → **E-mail obavijesti** (samo vlasnik): izmjena teksta s pregledom uživo, uključi/isključi, početni tekst, testno slanje. Potvrda e-maila i nova lozinka se ne mogu isključiti.
+- Početni tekstovi su u `src/emails/templates.ts`. Baza čuva samo izmjene butika (`customized`).
+- Odstupanje od plana: bez biblioteke React Email. Tekst uređuje butik kao običan tekst, pa ga jedan mali renderer pretvara u HTML i escapuje.
+- Bez e-maila: „Spakovana”, „Odbijena pošiljka” i povrat koji osoblje evidentira direktno na narudžbi.
+- **Prije produkcije:** `RESEND_API_KEY` i `EMAIL_FROM` (samo za Production okruženje), verifikovana domena, te adresa za obavijesti osoblju u Postavkama.
 
 ### 2026-12-21: talas 2 završen (F3.3–3.4 i F4)
 - Portal, Admin-A i Admin-B pregledani i spojeni na `f4/integracija`.

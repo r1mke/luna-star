@@ -729,12 +729,14 @@ model HomepageSection {
 
 /// Editable e-mail text with {{placeholders}}; key e.g. "order.confirmed".
 model EmailTemplate {
-  key       String   @id @db.VarChar(64)
-  name      String   @db.VarChar(80)
-  subject   String   @db.VarChar(150)
-  body      String   @db.VarChar(10000)
-  enabled   Boolean  @default(true)
-  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  key        String   @id @db.VarChar(64)
+  name       String   @db.VarChar(80)
+  subject    String   @db.VarChar(150)
+  body       String   @db.VarChar(10000)
+  enabled    Boolean  @default(true)
+  /// false: subject and body follow the defaults in src/emails/templates.ts.
+  customized Boolean  @default(false)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
 }
 
 /// Every e-mail sent (or attempted). status: SENT | FAILED (CHECK).
