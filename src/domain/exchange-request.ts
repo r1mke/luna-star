@@ -7,6 +7,7 @@
 import {
   checkEligibility,
   exchangeDeadline,
+  isVoidExchange,
   type EligibilityFailure,
   type EligibilityItem,
 } from "./exchange";
@@ -16,7 +17,7 @@ import type { ExchangeStatus, ExchangeType, OrderStatus } from "./types";
 const NOT_RECEIVED: readonly ExchangeStatus[] = ["PENDING", "APPROVED"];
 
 /**
- * Units of an order line that can no longer be requested. Rejected requests
+ * Units of an order line that can no longer be requested. Rejected and expired requests
  * free their units. `returnedQuantity` (returns recorded by the admin) also
  * grows when a RETURN request is received, so received returns and
  * `returnedQuantity` overlap and only the larger one counts.
@@ -28,7 +29,7 @@ export function coveredQuantity(
   let open = 0;
   let receivedReturns = 0;
   for (const { type, status, quantity } of requests) {
-    if (status === "REJECTED") continue;
+    if (isVoidExchange(status)) continue;
     if (type === "RETURN" && !NOT_RECEIVED.includes(status)) receivedReturns += quantity;
     else open += quantity;
   }

@@ -41,7 +41,7 @@ export function BackLink({ href, children }: { href: string; children: ReactNode
   );
 }
 
-const NEGATIVE: readonly string[] = ["CANCELLED", "REFUSED", "REJECTED"];
+const NEGATIVE: readonly string[] = ["CANCELLED", "REFUSED", "REJECTED", "EXPIRED"];
 const DONE: readonly string[] = ["DELIVERED", "COMPLETED", "REFUNDED"];
 
 function StatusPill({ status, label }: { status: string; label: string }) {

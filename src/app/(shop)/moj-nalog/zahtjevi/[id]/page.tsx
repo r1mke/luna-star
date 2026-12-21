@@ -52,6 +52,17 @@ export default async function RequestPage({ params, searchParams }: Props) {
         {query.novo === "1" && request.status === "PENDING" && (
           <Notice>Zahtjev je poslan. Javit ćemo vam se čim ga pregledamo.</Notice>
         )}
+        {request.reservedUntil && (
+          <Notice>
+            Novi artikal čuvamo za vas do {formatDateTime(request.reservedUntil)}. Ako vaš artikal
+            ne stigne do tada, zahtjev ističe.
+          </Notice>
+        )}
+        {request.status === "EXPIRED" && (
+          <Notice tone="error">
+            Zahtjev je istekao jer artikal nije stigao u roku. Ako ste ga već poslali, nazovite nas.
+          </Notice>
+        )}
         {request.decisionMessage && (
           <Notice>
             <strong className="block">Poruka butika</strong>

@@ -188,7 +188,8 @@ Sve vrijednosti ispod se mijenjaju u adminu (Postavke / Stranice), bez programer
 2. Bira artikal i količinu, razlog (*Pogrešna veličina / Ne odgovara mi / Oštećeno / Pogrešan artikal / Drugo* + opis), novu veličinu ili boju (prikazuje se samo ono što je na zalihi) i, opcionalno, fotografiju.
 3. Admin vidi zahtjev u modulu *Zamjene*. Na **Odobri** sistem atomski rezerviše novu veličinu; na **Odbij** upisuje razlog. Kupac u oba slučaja dobija e-mail.
 4. Kurir donosi novi artikal i preuzima stari (ili kupac prvo šalje stari). Admin označava prijem, a zaliha starog artikla se vraća.
-5. Ako nova veličina više nije dostupna, admin može ponuditi drugi artikal iste vrijednosti.
+5. Odobrena zamjena čuva novi komad **14 dana**. Ako stari artikal ne stigne do tada, zahtjev automatski dobija status *Isteklo*, a komad se vraća na zalihu (dnevna provjera).
+6. Ako nova veličina više nije dostupna, admin može ponuditi drugi artikal iste vrijednosti.
 
 **Otvoreno pitanje:** nalog obavezan za svaku narudžbu ili ne?
 - **Preporuka:** kupovina dozvoljena i bez naloga, uz kvačicu „Napravi nalog” na checkoutu. Nalog se kasnije može napraviti s istim e-mailom/telefonom i prethodne narudžbe se automatski povezuju (nakon potvrde e-maila). Svaki obavezni korak na checkoutu smanjuje broj narudžbi, a zamjena svejedno ide kroz portal.

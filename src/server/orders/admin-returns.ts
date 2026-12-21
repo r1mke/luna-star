@@ -1,5 +1,6 @@
 import "server-only";
 
+import { VOID_EXCHANGE_STATUSES } from "@/domain/exchange";
 import { coveredQuantity } from "@/domain/exchange-request";
 import {
   isShippingRefunded,
@@ -45,7 +46,7 @@ export async function lockOrderForReturn(tx: Tx, orderId: string) {
         },
       },
       exchangeRequests: {
-        where: { status: { not: "REJECTED" } },
+        where: { status: { notIn: [...VOID_EXCHANGE_STATUSES] } },
         select: {
           type: true,
           status: true,

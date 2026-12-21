@@ -145,6 +145,7 @@ const EXCHANGE_TONES: Record<ExchangeStatus, Tone> = {
   PENDING: "todo",
   APPROVED: "active",
   REJECTED: "bad",
+  EXPIRED: "bad",
   ITEM_RECEIVED: "active",
   NEW_SHIPMENT_SENT: "active",
   REFUNDED: "active",

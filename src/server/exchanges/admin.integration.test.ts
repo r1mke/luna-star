@@ -1,6 +1,7 @@
 /** Processing exchange/return requests against a real PostgreSQL. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { MS_PER_DAY } from "@/domain";
 import type { ExchangeType } from "@/domain/types";
 
 import { createOrder, createTwoSizes, createUser, stockOf } from "../orders/admin-test-fixtures";
@@ -124,6 +125,100 @@ describe.skipIf(!reachable)("admin exchanges", () => {
     expect(order.status).toBe("DELIVERED");
     expect(order.items[0]!.returnedQuantity).toBe(0);
     expect(onExchangeStatusChanged).toHaveBeenCalledTimes(4);
+  });
+
+  describe("automatic expiry of the reservation", () => {
+    let expire: typeof import("./expire").expireReservations;
+    beforeAll(async () => {
+      ({ expireReservations: expire } = await import("./expire"));
+    });
+    const NOW = new Date("2026-12-21T03:00:00Z");
+    const approvedDaysAgo = (id: string, days: number, ms = 0) =>
+      db.exchangeRequest.update({
+        where: { id },
+        data: { decidedAt: new Date(NOW.getTime() - days * MS_PER_DAY + ms) },
+      });
+
+    it("after 14 days puts the piece back once and frees the units", async () => {
+      const f = await pending("EXCHANGE");
+      await approve(f.request.id);
+      expect(await stockOf(db, f.variantL.id)).toBe(0);
+
+      await approvedDaysAgo(f.request.id, 14, 1);
+      expect(await expire(NOW)).toMatchObject({ expired: 0, failed: 0 });
+      expect(await stockOf(db, f.variantL.id)).toBe(0);
+
+      await approvedDaysAgo(f.request.id, 14);
+      onExchangeStatusChanged.mockClear();
+      expect(await expire(NOW)).toEqual({ expired: 1, failed: 0, productIds: [f.product.id] });
+      expect(await expire(NOW)).toMatchObject({ expired: 0, failed: 0 });
+      expect(await stockOf(db, f.variantL.id)).toBe(1);
+      expect(await statusOf(f.request.id)).toBe("EXPIRED");
+      expect(onExchangeStatusChanged).toHaveBeenCalledTimes(1);
+      expect(
+        await db.exchangeStatusEvent.findFirst({ where: { toStatus: "EXPIRED" } }),
+      ).toMatchObject({ actorUserId: null, fromStatus: "APPROVED" });
+
+      // A late parcel can still be recorded as a return on the order.
+      const { recordReturn } = await import("../orders/admin-returns");
+      expect(
+        await recordReturn(
+          {
+            orderId: f.order.id,
+            reason: "WRONG_SIZE",
+            refundMethod: "CASH_IN_STORE",
+            includeShipping: false,
+            internalNote: null,
+            items: [
+              {
+                orderItemId: f.order.items[0]!.id,
+                quantity: 1,
+                condition: "RESTOCK",
+                seenReturnable: 1,
+              },
+            ],
+          },
+          actor,
+        ),
+      ).toMatchObject({ ok: true });
+    });
+
+    it("leaves returns and exchanges in other stages alone", async () => {
+      const waiting = await pending("EXCHANGE");
+      const aReturn = await pending("RETURN");
+      await approve(aReturn.request.id);
+      const received = await pending("EXCHANGE");
+      await approve(received.request.id);
+      await admin.receiveExchangeItems(
+        {
+          requestId: received.request.id,
+          items: [{ itemId: received.itemId, condition: "RESTOCK" }],
+        },
+        actor,
+      );
+      for (const f of [waiting, aReturn, received]) await approvedDaysAgo(f.request.id, 30);
+      expect(await expire(NOW)).toEqual({ expired: 0, failed: 0, productIds: [] });
+      expect(await stockOf(db, received.variantL.id)).toBe(0);
+    });
+
+    it("item received at the same moment: exactly one of the two happens", async () => {
+      for (let round = 0; round < 5; round++) {
+        const f = await pending("EXCHANGE");
+        await approve(f.request.id);
+        await approvedDaysAgo(f.request.id, 15);
+        const [run, receive] = await Promise.all([
+          expire(NOW),
+          admin.receiveExchangeItems(
+            { requestId: f.request.id, items: [{ itemId: f.itemId, condition: "RESTOCK" }] },
+            actor,
+          ),
+        ]);
+        expect(run.failed).toBe(0);
+        expect(run.expired + (receive.ok ? 1 : 0)).toBe(1);
+        expect(await stockOf(db, f.variantL.id)).toBe(run.expired);
+        expect(await stockOf(db, f.variantM.id)).toBe(receive.ok ? 1 : 0);
+      }
+    });
   });
 
   it("two requests for the last piece: exactly one is approved, the other stays pending", async () => {

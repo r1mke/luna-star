@@ -33,6 +33,8 @@ const serverSchema = z.object({
   ORDER_LOOKUP_SECRET: optional(
     z.string().min(32, { error: "must be at least 32 characters" }).optional(),
   ),
+  /** Bearer token of /api/cron/* (Vercel Cron sends it). Unset: cron endpoints refuse everyone. */
+  CRON_SECRET: optional(z.string().min(32, { error: "must be at least 32 characters" }).optional()),
   /** Encrypts session cookies (Auth.js). Required at production runtime; see authSecret(). */
   AUTH_SECRET: optional(z.string().min(32, { error: "must be at least 32 characters" }).optional()),
   /** Resend API key. Unset: e-mails go to the console (dev) / in-memory outbox (tests). */
@@ -110,6 +112,7 @@ function createEnv(): Env {
     SITE_INDEXABLE: process.env.SITE_INDEXABLE,
     NODE_ENV: process.env.NODE_ENV,
     ORDER_LOOKUP_SECRET: process.env.ORDER_LOOKUP_SECRET,
+    CRON_SECRET: process.env.CRON_SECRET,
     AUTH_SECRET: process.env.AUTH_SECRET,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     EMAIL_FROM: process.env.EMAIL_FROM,

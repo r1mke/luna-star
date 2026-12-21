@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 
 import { processExchangeAction, saveExchangeNoteAction } from "@/app/admin/(panel)/zamjene/actions";
 import { Button } from "@/components/ui";
+import { isVoidExchange } from "@/domain/exchange";
 import { replacementPriceDifference } from "@/domain/exchange-admin";
 import { RETURN_CONDITION_LABELS, type ExchangeStatus, type ExchangeType } from "@/domain/types";
 import { formatKM } from "@/shared/format";
@@ -200,7 +201,7 @@ export function ExchangeProcessForm({
             Završi zahtjev
           </Button>,
         )}
-      {(status === "COMPLETED" || status === "REJECTED") && (
+      {(status === "COMPLETED" || isVoidExchange(status)) && (
         <p className="text-sm text-muted">Zahtjev je zatvoren.</p>
       )}
     </div>

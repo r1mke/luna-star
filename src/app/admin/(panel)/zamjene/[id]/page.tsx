@@ -15,7 +15,7 @@ import {
   Row,
   RowLink,
 } from "@/components/admin/ui";
-import { refundAmount } from "@/domain/exchange";
+import { refundAmount, reservationDeadline } from "@/domain/exchange";
 import {
   EXCHANGE_REASON_LABELS,
   EXCHANGE_STATUS_LABELS,
@@ -155,6 +155,12 @@ function RequestPanel({
                 `${formatDateTime(request.decidedAt)}${
                   request.decidedBy ? ` · ${request.decidedBy.name ?? request.decidedBy.email}` : ""
                 }`,
+              ]
+            : null,
+          isExchange && request.status === "APPROVED" && request.decidedAt
+            ? [
+                "Rezervisano do",
+                `${formatDateTime(reservationDeadline(request.decidedAt))}. Ako artikal ne stigne, komad se automatski vraća na zalihu.`,
               ]
             : null,
           request.newTrackingNumber

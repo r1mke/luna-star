@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { OrderStatus } from "@/domain";
+import { VOID_EXCHANGE_STATUSES } from "@/domain/exchange";
 import { requestAvailability, type RequestAvailability } from "@/domain/exchange-request";
 import { paginate, type Page } from "@/domain/listing-filters";
 import { db } from "@/server/db";
@@ -79,7 +80,7 @@ export async function getOverview(userId: string): Promise<AccountOverview> {
     }),
     db.order.count({ where: { userId } }),
     db.exchangeRequest.count({
-      where: { userId, status: { notIn: ["COMPLETED", "REJECTED"] } },
+      where: { userId, status: { notIn: ["COMPLETED", ...VOID_EXCHANGE_STATUSES] } },
     }),
     db.address.count({ where: { userId } }),
     db.wishlistItem.count({ where: { userId, product: { status: "PUBLISHED" } } }),

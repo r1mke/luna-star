@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isVoidExchange } from "@/domain/exchange";
 import { diacriticVariants, phoneSearchDigits } from "@/domain/admin-search";
 import { sarajevoDayStart, addDays } from "@/domain/day-range";
 import { returnableQuantity } from "@/domain/order-admin";
@@ -138,7 +139,7 @@ export async function getOrderDetail(orderId: string) {
   });
   if (!order) return null;
 
-  const active = order.exchangeRequests.filter((r) => r.status !== "REJECTED");
+  const active = order.exchangeRequests.filter((r) => !isVoidExchange(r.status));
   return {
     ...order,
     items: order.items.map((item) => ({

@@ -9,6 +9,8 @@ import {
   type EligibilityItem,
   exchangeDeadline,
   isReasonAllowed,
+  reservationCutoff,
+  reservationDeadline,
   nextExchangeStatuses,
   refundAmount,
   validateDecision,
@@ -35,6 +37,7 @@ const ALLOWED: Record<ExchangeType, ReadonlyArray<[ExchangeStatus, ExchangeStatu
     ["PENDING", "APPROVED"],
     ["PENDING", "REJECTED"],
     ["APPROVED", "ITEM_RECEIVED"],
+    ["APPROVED", "EXPIRED"],
     ["ITEM_RECEIVED", "NEW_SHIPMENT_SENT"],
     ["NEW_SHIPMENT_SENT", "COMPLETED"],
   ],
@@ -66,8 +69,17 @@ describe("exchange state machine (full matrix)", () => {
     }
   });
 
-  it("has 98 pairs", () => {
-    expect(MATRIX).toHaveLength(98);
+  it("has 128 pairs", () => {
+    expect(MATRIX).toHaveLength(128);
+  });
+});
+
+describe("reservation", () => {
+  it("lasts 14 days and expires exactly at the deadline", () => {
+    const approvedAt = new Date("2026-12-01T10:00:00Z");
+    const deadline = reservationDeadline(approvedAt);
+    expect(deadline).toEqual(new Date("2026-12-15T10:00:00Z"));
+    expect(reservationCutoff(deadline)).toEqual(approvedAt);
   });
 });
 

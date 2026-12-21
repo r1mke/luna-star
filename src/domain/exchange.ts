@@ -8,19 +8,42 @@ import type { ExchangeReason, ExchangeStatus, ExchangeType, OrderStatus } from "
 
 const TRANSITIONS: Record<ExchangeStatus, readonly ExchangeStatus[]> = {
   PENDING: ["APPROVED", "REJECTED"],
-  APPROVED: ["ITEM_RECEIVED"],
+  APPROVED: ["ITEM_RECEIVED", "EXPIRED"],
   REJECTED: [],
   ITEM_RECEIVED: ["NEW_SHIPMENT_SENT", "REFUNDED"],
   NEW_SHIPMENT_SENT: ["COMPLETED"],
   REFUNDED: ["COMPLETED"],
   COMPLETED: [],
+  EXPIRED: [],
 };
 
 /** Statuses that only exist for one request type. */
 const TYPE_ONLY: Partial<Record<ExchangeStatus, ExchangeType>> = {
   NEW_SHIPMENT_SENT: "EXCHANGE",
   REFUNDED: "RETURN",
+  // Only an exchange holds a reserved piece.
+  EXPIRED: "EXCHANGE",
 };
+
+/** Closed without goods coming back: the units can be requested or returned again. */
+export const VOID_EXCHANGE_STATUSES = [
+  "REJECTED",
+  "EXPIRED",
+] as const satisfies readonly ExchangeStatus[];
+
+export const isVoidExchange = (status: ExchangeStatus): boolean =>
+  (VOID_EXCHANGE_STATUSES as readonly ExchangeStatus[]).includes(status);
+
+/** How long an approved exchange keeps the replacement reserved. */
+export const RESERVATION_DAYS = 14;
+
+/** When the reservation of an exchange approved at `approvedAt` ends. */
+export const reservationDeadline = (approvedAt: Date): Date =>
+  new Date(approvedAt.getTime() + RESERVATION_DAYS * MS_PER_DAY);
+
+/** Exchanges approved at or before this instant have expired by `now`. */
+export const reservationCutoff = (now: Date): Date =>
+  new Date(now.getTime() - RESERVATION_DAYS * MS_PER_DAY);
 
 export function canTransitionExchange(
   type: ExchangeType,

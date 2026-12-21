@@ -1,5 +1,6 @@
 import "server-only";
 
+import { VOID_EXCHANGE_STATUSES } from "@/domain/exchange";
 import type { Prisma } from "@/generated/prisma/client";
 import { getCustomerHistory } from "@/server/admin/customers";
 import { loadPage, orderSearchWhere, type AdminPage } from "@/server/admin/orders";
@@ -65,7 +66,7 @@ export async function getExchangeDetail(requestId: string) {
           deliveredAt: true,
           createdAt: true,
           exchangeRequests: {
-            where: { status: { not: "REJECTED" } },
+            where: { status: { notIn: [...VOID_EXCHANGE_STATUSES] } },
             select: {
               refundAmount: true,
               items: {

@@ -49,7 +49,8 @@ import type {
  *   not look like lost revenue. The units are tracked by the request itself:
  *   all quantities in non-rejected requests are excluded from further returns.
  *
- * Stock: approving an exchange takes the new variant (EXCHANGE_RESERVED);
+ * Stock: approving an exchange takes the new variant (EXCHANGE_RESERVED), which
+ * expire.ts puts back when the customer's item does not arrive in time;
  * receiving puts the old one back (EXCHANGE_RECEIVED or RETURN_RESTOCK) unless
  * it is written off, which leaves stock alone and is recorded on the item.
  */
@@ -64,7 +65,7 @@ const itemSelect = {
 } satisfies Prisma.ExchangeRequestItemSelect;
 
 /** Moves the request on (or throws STALE), writes history and returns the request. */
-async function transition(
+export async function transition(
   tx: Tx,
   {
     requestId,
@@ -77,7 +78,8 @@ async function transition(
     requestId: string;
     from: ExchangeStatus;
     to: ExchangeStatus;
-    actor: Actor;
+    /** null: the system (automatic expiry). */
+    actor: Actor | null;
     data?: Prisma.ExchangeRequestUncheckedUpdateManyInput;
     note?: string;
   },
@@ -100,12 +102,12 @@ async function transition(
   // The type never changes, so checking it after the guarded update is safe.
   assertExchangeTransition(request.type, from, to);
   await tx.exchangeStatusEvent.create({
-    data: { requestId, fromStatus: from, toStatus: to, actorUserId: actor.id, note },
+    data: { requestId, fromStatus: from, toStatus: to, actorUserId: actor?.id, note },
   });
   return request;
 }
 
-const notifyExchange = (requestId: string, from: ExchangeStatus, to: ExchangeStatus) =>
+export const notifyExchange = (requestId: string, from: ExchangeStatus, to: ExchangeStatus) =>
   notifySafely(() => onExchangeStatusChanged({ requestId, from, to }));
 
 /** Approve (an exchange reserves the new variants atomically) or reject with a message. */

@@ -5,11 +5,12 @@ import { MS_PER_DAY } from "./time";
 import type { ExchangeStatus } from "./types";
 
 describe("coveredQuantity", () => {
-  it("ignores rejected requests and sums the others", () => {
+  it("ignores rejected and expired requests and sums the others", () => {
     expect(
       coveredQuantity(
         [
           { type: "EXCHANGE", status: "REJECTED", quantity: 3 },
+          { type: "EXCHANGE", status: "EXPIRED", quantity: 2 },
           { type: "EXCHANGE", status: "PENDING", quantity: 1 },
           { type: "EXCHANGE", status: "COMPLETED", quantity: 1 },
           { type: "RETURN", status: "APPROVED", quantity: 2 },

@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { ExchangeReason, ExchangeStatus, ExchangeType } from "@/domain";
+import { reservationDeadline } from "@/domain/exchange";
 import { requestAvailability, type RequestAvailability } from "@/domain/exchange-request";
 import { paginate, type Page } from "@/domain/listing-filters";
 import type { RefundMethod } from "@/generated/prisma/client";
@@ -180,6 +181,8 @@ export type RequestDetail = {
   decisionMessage: string | null;
   refund: { amount: number; method: RefundMethod | null; paidAt: Date | null } | null;
   tracking: { courierName: string; number: string; url: string | null } | null;
+  /** Approved exchange: the item must arrive by then or the replacement is released. */
+  reservedUntil: Date | null;
   createdAt: Date;
   orderNumber: string;
   items: {
@@ -208,6 +211,7 @@ export async function getRequest(userId: string, id: string): Promise<RequestDet
         refundAmount: true,
         refundMethod: true,
         refundedAt: true,
+        decidedAt: true,
         newTrackingNumber: true,
         createdAt: true,
         order: { select: { number: true } },
@@ -249,6 +253,10 @@ export async function getRequest(userId: string, id: string): Promise<RequestDet
           url: trackingLink(settings.shipping.trackingUrl, row.newTrackingNumber),
         }
       : null,
+    reservedUntil:
+      row.type === "EXCHANGE" && row.status === "APPROVED" && row.decidedAt
+        ? reservationDeadline(row.decidedAt)
+        : null,
     createdAt: row.createdAt,
     orderNumber: row.order.number,
     items: row.items.map((i) => ({
