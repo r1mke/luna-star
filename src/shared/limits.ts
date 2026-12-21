@@ -98,6 +98,15 @@ export const LIMITS = {
   ADMIN_SEARCH_MAX: 100,
   /** Longest report period (about 3 years). */
   REPORT_DAYS_MAX: 1_100,
+
+  // --- admin catalog (application rules, no DB column) ---------------------
+  /** Images per product colour. */
+  PRODUCT_IMAGES_PER_COLOR_MAX: 10,
+  /** One upload; below Vercel's 4.5 MB request body limit (the form downsizes bigger photos). */
+  UPLOAD_MAX_BYTES: 4 * 1024 * 1024,
+  /** Longest side of an uploaded image, in pixels. */
+  UPLOAD_MAX_SIDE: 8000,
+  BUNDLE_ITEMS_MAX: 6,
 } as const;
 
 export type LimitKey = keyof typeof LIMITS;

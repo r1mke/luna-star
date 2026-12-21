@@ -42,6 +42,19 @@ const serverSchema = z.object({
     z.string().startsWith("re_", { error: "must start with re_" }).optional(),
   ),
   EMAIL_FROM: optional(z.string().min(3).default("Mavi Star <onboarding@resend.dev>")),
+  /** Image uploads (src/server/uploads). All three set: Cloudinary; otherwise local disk in dev. */
+  CLOUDINARY_CLOUD_NAME: optional(
+    z
+      .string()
+      .regex(/^[A-Za-z0-9_-]+$/)
+      .optional(),
+  ),
+  CLOUDINARY_API_KEY: optional(z.string().optional()),
+  CLOUDINARY_API_SECRET: optional(z.string().optional()),
+  /** "true" allows local-disk uploads with a production build (E2E, CI). Ignored on Vercel. */
+  LOCAL_UPLOADS: optional(z.enum(["true", "false"]).default("false")),
+  /** Set by Vercel ("1") on every build and function. */
+  VERCEL: optional(z.string().optional()),
 });
 
 const clientSchema = z.object({
@@ -116,6 +129,11 @@ function createEnv(): Env {
     AUTH_SECRET: process.env.AUTH_SECRET,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     EMAIL_FROM: process.env.EMAIL_FROM,
+    CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
+    LOCAL_UPLOADS: process.env.LOCAL_UPLOADS,
+    VERCEL: process.env.VERCEL,
   });
   // A production server must never fall back to the dev secret. `next build`
   // also runs with NODE_ENV=production but needs no secret, so it is exempt.

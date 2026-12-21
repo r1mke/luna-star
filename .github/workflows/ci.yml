@@ -43,6 +43,8 @@ jobs:
       # Test-only values (not secrets): production values live in Vercel env.
       AUTH_SECRET: ci-only-auth-secret-not-used-anywhere-else-0123456789
       ORDER_LOOKUP_SECRET: ci-only-order-lookup-secret-not-used-elsewhere-0123
+      # Product photos in E2E go to the local disk (ignored on Vercel).
+      LOCAL_UPLOADS: "true"
     steps:
       - uses: actions/checkout@v4
 

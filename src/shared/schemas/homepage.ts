@@ -7,15 +7,27 @@ import { LIMITS } from "@/shared/limits";
 import { z } from "@/shared/validation/messages";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
-/** Internal path ("/akcija") or absolute http(s) URL. */
-const href = z
+/** Internal path: one leading slash; no "//host", backslash, spaces or control characters. */
+const isInternalPath = (v: string) => /^\/(?![/\\])[^\\\p{C}\s]*$/u.test(v);
+/** Internal path ("/akcija") or absolute https URL. Never `javascript:`, `data:` or http. */
+export const safeHrefSchema = z
   .string()
   .trim()
   .max(LIMITS.URL_MAX)
-  .refine((v) => (v.startsWith("/") && !v.startsWith("//")) || /^https?:\/\//.test(v), {
-    error: "Neispravan link",
+  .refine((v) => isInternalPath(v) || (/^https:\/\/[^\\\p{C}\s]+$/iu.test(v) && URL.canParse(v)), {
+    error: "Link mora početi sa / ili https://",
   });
-const imageUrl = href;
+const href = safeHrefSchema;
+/** Only our own images: next/image serves local files and the configured Cloudinary account. */
+export const safeImageUrlSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(LIMITS.URL_MAX)
+  .refine((v) => isInternalPath(v) || /^https:\/\/res\.cloudinary\.com\/[^\\\p{C}\s]+$/u.test(v), {
+    error: "Dodajte fotografiju preko dugmeta za upload",
+  });
+const imageUrl = safeImageUrlSchema;
 
 export const HERO_MAX_SLIDES = 5;
 export const PRODUCT_GRID_MAX = 24;
