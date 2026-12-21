@@ -3,7 +3,7 @@
 Svaka faza i odluka se bilježi ovdje, najnovije na vrhu sekcije „Dnevnik”.
 
 ## Trenutna faza
-**Plan izrade** (`docs/03-plan-izrade.md`) čeka odobrenje i naloge za servise
+**Izrada, talas 2:** portal kupca i zamjene (F3.3–3.4) + admin panel (F4)
 
 Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo samo vlasniku dok se ne podijeli)
 
@@ -11,8 +11,8 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 |---|---|---|
 | 0 | Analiza, moduli, tehnologije, pitanja | 🟢 uglavnom gotovo (ostala manja pitanja) |
 | 1 | Dizajn: shop (4 ekrana) i admin (4 ekrana) | 🟢 prihvaćeno (mockup v3) |
-| 2 | Plan izrade (zadaci po agentima, redoslijed, kriteriji prihvatanja) | 🟡 `docs/03-plan-izrade.md` v1 čeka odobrenje |
-| 3 | Izrada | ⚪ čeka |
+| 2 | Plan izrade (zadaci po agentima, redoslijed, kriteriji prihvatanja) | 🟢 `docs/03-plan-izrade.md` v2, u primjeni |
+| 3 | Izrada | 🟡 F0, F1, F2 i F3.1–3.2 spojeni u `main`; F3.3–3.4 i F4 u izradi; F5–F8 čekaju |
 | 4 | Testiranje, SEO provjera, lansiranje | ⚪ čeka |
 
 ## Odluke
@@ -54,6 +54,15 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 - Adresa/telefon, domena, kurir/dostava, pravila zamjene, veličine, nalozi, dodatne funkcije, fotografije: vidi tabelu „Odluke”.
 
 ## Dnevnik
+
+### 2026-12-21: talas 2 pokrenut
+- Talas 1 je spojen u `main` (PR #6, CI zelen). PR #7 (hover na kartici ne mijenja boju) je otvoren, CI zelen, čeka spajanje.
+- Agenti talasa 2 su 20.12. prekinuti prije nego što su napisali kod. Okruženja su popravljena (instalacija, migracije, seed), a agenti ponovo pokrenuti:
+  - **Portal** (`f3/portal`): narudžbe, zahtjevi za zamjenu/povrat, adrese, lista želja, podaci;
+  - **Admin-A** (`f4/admin-a`): layout, pregled, narudžbe, zamjene i povrati, kupci, izvještaji, postavke;
+  - **Admin-B** (`f4/admin-b`): proizvodi i zaliha, slike, kategorije, sniženja, kompleti, početna, zabranjene riječi.
+- Zajednički E2E helperi (`e2e/helpers/auth.ts`): prijava kupca i admina, direktan pristup bazi.
+- Odgođeno: fotografija uz zahtjev za zamjenu (čeka modul za upload iz Admin-B).
 
 ### 2026-12-20: Faze 2–4, talas 1
 - Korisnik odobrio nastavak razvoja.
