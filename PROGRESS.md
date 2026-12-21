@@ -56,7 +56,7 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 ## Dnevnik
 
 ### 2026-12-21: talas 2 pokrenut
-- Talas 1 je spojen u `main` (PR #6, CI zelen). PR #7 (hover na kartici ne mijenja boju) je otvoren, CI zelen, čeka spajanje.
+- Talas 1 je spojen u `main` (PR #6, CI zelen). PR #7 (hover na kartici ne mijenja boju) je spojen u `main` 21.12.
 - Agenti talasa 2 su 20.12. prekinuti prije nego što su napisali kod. Okruženja su popravljena (instalacija, migracije, seed), a agenti ponovo pokrenuti:
   - **Portal** (`f3/portal`): narudžbe, zahtjevi za zamjenu/povrat, adrese, lista želja, podaci;
   - **Admin-A** (`f4/admin-a`): layout, pregled, narudžbe, zamjene i povrati, kupci, izvještaji, postavke;
