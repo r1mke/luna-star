@@ -5,8 +5,6 @@ import { getMainNavigation } from "@/server/catalog/navigation";
 import { getShopSettings } from "@/server/settings";
 import { normalizeBaPhone } from "@/shared/schemas/common";
 
-export const FACEBOOK_URL = "https://www.facebook.com/p/MaviStar-61585275013484/";
-
 export const INFO_LINKS = [
   { label: "Dostava i plaćanje", href: "/dostava-i-placanje" },
   { label: "Zamjena i povrat", href: "/zamjena-i-povrat" },
@@ -81,20 +79,11 @@ export async function SiteFooter() {
           ) : (
             <p className="mt-2 font-semibold text-white">{shop.phone}</p>
           )}
-          <a
-            href={FACEBOOK_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-11 items-center hover:text-white"
-          >
-            Facebook
-            <span className="sr-only"> (otvara se u novom prozoru)</span>
-          </a>
         </div>
       </div>
       <div className="border-t border-[#2B3654]">
         <p className="mx-auto max-w-7xl px-4 py-5 text-center text-xs text-[#A9B0C0] sm:px-6 lg:px-8">
-          © Mavi Star, Kakanj
+          © Luna Star · izmišljeni butik, demo projekat za portfolio
         </p>
       </div>
     </footer>

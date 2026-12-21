@@ -154,7 +154,7 @@ test.describe("admin orders", () => {
     await expectNoSidewaysScroll(page);
     await page.emulateMedia({ media: "print" });
     await expect(page.getByRole("button", { name: "Štampaj" })).toBeHidden();
-    await expect(page.getByText("Mavi Star admin").first()).toBeHidden();
+    await expect(page.getByText("Luna Star admin").first()).toBeHidden();
     await expect(page.getByRole("heading", { level: 1, name: "Otpremnica" })).toBeVisible();
   });
 });

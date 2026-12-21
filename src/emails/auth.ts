@@ -16,7 +16,7 @@ export function alreadyRegisteredTemplate({
   loginUrl: string;
   resetUrl: string;
 }): RenderedEmail {
-  const subject = "Pokušaj registracije – Mavi Star";
+  const subject = "Pokušaj registracije – Luna Star";
   const html = emailLayout({
     title: "Već imate nalog",
     bodyHtml:

@@ -233,7 +233,7 @@ const TRUST_ICONS: Record<string, (p: { className?: string }) => ReactNode> = {
 
 function TrustBar({ section }: { section: Extract<HomepageSection, { type: "TRUST_BAR" }> }) {
   return (
-    <section className={cn(container, "pt-12 pb-16 lg:pb-18")} aria-label="Zašto Mavi Star">
+    <section className={cn(container, "pt-12 pb-16 lg:pb-18")} aria-label="Zašto Luna Star">
       <ul className="grid grid-cols-1 gap-6 border-y border-line py-9 sm:grid-cols-2 lg:grid-cols-4">
         {section.items.map((item) => {
           const Icon = item.icon ? TRUST_ICONS[item.icon] : undefined;

@@ -19,7 +19,7 @@ export function emailLayout({ title, bodyHtml }: { title: string; bodyHtml: stri
 <tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid ${LINE}">
 <tr><td style="padding:24px 32px;border-bottom:1px solid ${LINE};text-align:center">
-<span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:600;color:${NAVY}">Mavi Star</span>
+<span style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:600;color:${NAVY}">Luna Star</span>
 <span style="color:#B8914A;font-size:16px" aria-hidden="true">&#10022;</span>
 </td></tr>
 <tr><td style="padding:32px;font-size:15px;line-height:1.6">
@@ -27,7 +27,7 @@ export function emailLayout({ title, bodyHtml }: { title: string; bodyHtml: stri
 ${bodyHtml}
 </td></tr>
 <tr><td style="padding:20px 32px;border-top:1px solid ${LINE};font-size:12px;color:${MUTED};text-align:center">
-Mavi Star · butik odjeće · Kakanj, BiH
+Luna Star · izmišljeni butik, demo projekat · Kakanj, BiH
 </td></tr>
 </table>
 </td></tr>

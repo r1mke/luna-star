@@ -7,7 +7,7 @@ import { DraftMarker, InfoPage } from "../_components/info-page";
 
 export const metadata = pageMetadata({
   title: "Politika privatnosti",
-  description: "Koje lične podatke Mavi Star prikuplja pri narudžbi, zašto i koliko dugo ih čuva.",
+  description: "Koje lične podatke Luna Star prikuplja pri narudžbi, zašto i koliko dugo ih čuva.",
   path: "/privatnost",
 });
 
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
       <DraftMarker />
       <h2>Ko obrađuje podatke</h2>
       <p>
-        Mavi Star, {address.street}, {address.postalCode} {address.city}, telefon {phone.display}.
+        Luna Star, {address.street}, {address.postalCode} {address.city}, telefon {phone.display}.
       </p>
 
       <h2>Koje podatke prikupljamo</h2>

@@ -21,14 +21,14 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-const DEFAULT_TITLE = "Mavi Star – butik odjeće Kakanj";
+const DEFAULT_TITLE = "Luna Star – butik odjeće Kakanj";
 const DESCRIPTION =
-  "Mavi Star, butik odjeće u Kaknju: ženska, muška i dječija odjeća, obuća, torbe i aksesoari. " +
+  "Luna Star, butik odjeće u Kaknju: ženska, muška i dječija odjeća, obuća, torbe i aksesoari. " +
   "Plaćanje pouzećem, dostava u cijeloj BiH i zamjena u roku od 14 dana.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-  title: { default: DEFAULT_TITLE, template: "%s | Mavi Star Kakanj" },
+  title: { default: DEFAULT_TITLE, template: "%s | Luna Star Kakanj" },
   description: DESCRIPTION,
   applicationName: SITE_NAME,
   openGraph: {

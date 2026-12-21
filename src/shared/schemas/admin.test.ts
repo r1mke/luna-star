@@ -183,11 +183,11 @@ describe("settingsFormSchema", () => {
     trackingUrl: "",
     stockLowThreshold: "3",
     exchangeWindowDays: "14",
-    shopName: "Mavi Star",
+    shopName: "Luna Star",
     shopStreet: "Branilaca bb",
     shopPostalCode: "72240",
     shopCity: "Kakanj",
-    shopPhone: "062 888 929",
+    shopPhone: "060 000 000",
     shopHours: "Pon–sub: 09–19 h",
     adminEmail: "",
   };
@@ -198,7 +198,7 @@ describe("settingsFormSchema", () => {
       bihFee: 1050,
       freeShippingThreshold: 15_000,
       stockLowThreshold: 3,
-      shopPhone: "062 888 929",
+      shopPhone: "060 000 000",
     });
     expect(settingsFormSchema.parse(valid).freeShippingThreshold).toBeNull();
   });

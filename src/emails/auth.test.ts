@@ -13,7 +13,7 @@ describe("already registered notice", () => {
     expect(mail.html).not.toContain("<img");
     expect(mail.html).toContain("&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
     expect(mail.html).toContain("a=1&amp;b=2");
-    expect(mail.subject).toMatch(/Mavi Star$/);
+    expect(mail.subject).toMatch(/Luna Star$/);
   });
 
   it("includes both links as plain text", () => {

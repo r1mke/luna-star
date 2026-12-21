@@ -47,7 +47,7 @@ export default async function ExchangePage() {
         <li>
           Kod zamjene zbog veličine ili ako vam se artikal ne sviđa, trošak dostave snosi kupac.
         </li>
-        <li>Ako smo poslali pogrešan ili oštećen artikal, sve troškove dostave snosi Mavi Star.</li>
+        <li>Ako smo poslali pogrešan ili oštećen artikal, sve troškove dostave snosi Luna Star.</li>
       </ul>
 
       <h2>Kako zatražiti zamjenu</h2>

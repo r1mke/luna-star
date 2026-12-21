@@ -41,7 +41,7 @@ const serverSchema = z.object({
   RESEND_API_KEY: optional(
     z.string().startsWith("re_", { error: "must start with re_" }).optional(),
   ),
-  EMAIL_FROM: optional(z.string().min(3).default("Mavi Star <onboarding@resend.dev>")),
+  EMAIL_FROM: optional(z.string().min(3).default("Luna Star <onboarding@resend.dev>")),
   /** Image uploads (src/server/uploads). All three set: Cloudinary; otherwise local disk in dev. */
   CLOUDINARY_CLOUD_NAME: optional(
     z

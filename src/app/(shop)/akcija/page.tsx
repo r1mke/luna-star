@@ -9,7 +9,7 @@ import { listingHref, parseListingQuery, type RawSearchParams } from "@/shared/s
 const PATH = "/akcija";
 const TITLE = "Akcija";
 const DESCRIPTION =
-  "Artikli na sniženju u butiku Mavi Star Kakanj. Cijene sa popustom važe dok akcija traje; dostava na području cijele BiH i plaćanje pouzećem.";
+  "Artikli na sniženju u butiku Luna Star Kakanj. Cijene sa popustom važe dok akcija traje; dostava na području cijele BiH i plaćanje pouzećem.";
 
 type Props = { searchParams: Promise<RawSearchParams> };
 

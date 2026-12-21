@@ -16,6 +16,9 @@ export async function SiteHeader() {
   const items = await getMainNavigation();
   return (
     <header className="relative z-30 border-b border-line bg-white">
+      <p className="border-b border-line bg-cream px-4 py-1.5 text-center text-xs leading-snug text-navy">
+        Demo projekat za portfolio: narudžbe se ne isporučuju i ništa se ne naplaćuje.
+      </p>
       <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-2 sm:px-6 lg:px-8 lg:pt-4">
         <div className="flex items-center">
           <MobileMenu items={items} />
@@ -23,7 +26,7 @@ export async function SiteHeader() {
             <SearchIcon />
           </Link>
         </div>
-        <Link href="/" aria-label="Mavi Star – početna" className="flex min-h-11 items-center">
+        <Link href="/" aria-label="Luna Star – početna" className="flex min-h-11 items-center">
           <Logo className="text-[14px] text-navy min-[360px]:text-[20px] sm:text-[28px]" />
         </Link>
         <div className="flex items-center justify-end">

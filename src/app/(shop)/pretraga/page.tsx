@@ -11,7 +11,7 @@ import { searchQuerySchema } from "@/shared/schemas/search";
 
 export const metadata: Metadata = {
   title: "Pretraga",
-  description: "Pretražite ponudu butika Mavi Star.",
+  description: "Pretražite ponudu butika Luna Star.",
   robots: { index: false, follow: true },
   alternates: { canonical: "/pretraga" },
 };

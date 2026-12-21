@@ -44,20 +44,22 @@ test.describe("home page", { tag: "@smoke" }, () => {
     // Category tiles link to category pages.
     await expect(page.locator('main a[href="/kategorija/zene"]').first()).toBeVisible();
 
+    await expect(page.getByRole("banner")).toContainText("Demo projekat za portfolio");
+
     const footer = page.getByRole("contentinfo");
-    await expect(footer).toContainText("Branilaca bb, Sunce 2");
+    await expect(footer).toContainText("Demo ulica 1");
     await expect(footer).toContainText("72240 Kakanj");
     await expect(footer).toContainText("Pon–sub: 09–19 h");
-    const phoneLink = footer.getByRole("link", { name: /062 888 929/ });
+    const phoneLink = footer.getByRole("link", { name: /060 000 000/ });
     await expect(phoneLink).toBeVisible();
-    await expect(phoneLink).toHaveAttribute("href", "tel:+38762888929");
+    await expect(phoneLink).toHaveAttribute("href", "tel:+38760000000");
     await expect(footer.getByRole("link", { name: "Dostava i plaćanje" })).toHaveAttribute(
       "href",
       "/dostava-i-placanje",
     );
 
     await noHorizontalOverflow(page);
-    await expect(page).toHaveTitle("Mavi Star – butik odjeće Kakanj");
+    await expect(page).toHaveTitle("Luna Star – butik odjeće Kakanj");
     expect(await page.locator("html").getAttribute("lang")).toBe("bs");
     const unexpected = failed.filter((path) => !PENDING_ROUTES.includes(path));
     expect(unexpected).toEqual([]);

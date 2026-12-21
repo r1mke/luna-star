@@ -9,19 +9,18 @@ import { InfoPage } from "../_components/info-page";
 export const metadata = pageMetadata({
   title: "Kontakt",
   description:
-    "Butik Mavi Star, Branilaca bb, Sunce 2, 72240 Kakanj. Telefon 062 888 929, radno vrijeme pon–sub 09–19 h.",
+    "Butik Luna Star, Demo ulica 1, 72240 Kakanj. Telefon 060 000 000, radno vrijeme pon–sub 09–19 h.",
   path: "/kontakt",
 });
 
-const FACEBOOK_URL = "https://www.facebook.com/p/MaviStar-61585275013484/";
-/** Kakanj town centre; OpenStreetMap needs no API key. */
+/** Kakanj town centre, without a marker: the shop is fictional. OpenStreetMap needs no API key. */
 const MAP = { lat: 44.1297, lon: 18.0886, bbox: "18.0736,44.1227,18.1036,44.1367" };
 
 export default async function ContactPage() {
   const { shop } = await getShopSettings();
   const tel = normalizeBaPhone(shop.phone) ?? SHOP_INFO.phone.e164;
-  const mapEmbed = `https://www.openstreetmap.org/export/embed.html?bbox=${MAP.bbox}&layer=mapnik&marker=${MAP.lat}%2C${MAP.lon}`;
-  const mapLink = `https://www.openstreetmap.org/?mlat=${MAP.lat}&mlon=${MAP.lon}#map=16/${MAP.lat}/${MAP.lon}`;
+  const mapEmbed = `https://www.openstreetmap.org/export/embed.html?bbox=${MAP.bbox}&layer=mapnik`;
+  const mapLink = `https://www.openstreetmap.org/#map=15/${MAP.lat}/${MAP.lon}`;
 
   return (
     <InfoPage title="Kontakt" lead="Svratite u butik ili nas nazovite, rado ćemo pomoći.">
@@ -53,24 +52,18 @@ export default async function ContactPage() {
             >
               {shop.phone}
             </ButtonLink>
-            <ButtonLink
-              href={FACEBOOK_URL}
-              variant="outline"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="no-underline!"
-            >
-              Facebook stranica
-            </ButtonLink>
           </div>
         </section>
       </div>
 
       <h2>Kako do nas</h2>
-      <p>Nalazimo se u novim zgradama ispod zgrade Elektroprivrede, naselje Sunce 2.</p>
+      <p>
+        Luna Star je izmišljen butik napravljen za portfolio, pa su adresa i telefon primjeri. Karta
+        prikazuje centar Kaknja.
+      </p>
       <div className="mt-4 aspect-[4/3] w-full overflow-hidden border border-line sm:aspect-video">
         <iframe
-          title="Karta: Mavi Star, Kakanj"
+          title="Karta: Luna Star, Kakanj"
           src={mapEmbed}
           className="size-full"
           loading="lazy"

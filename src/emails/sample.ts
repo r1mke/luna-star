@@ -22,6 +22,6 @@ export const SAMPLE_EMAIL_VARS: EmailVars = {
   refundMethod: "gotovina u butiku",
   actionUrl: "https://example.com/primjer",
   adminUrl: "https://example.com/admin/primjer",
-  shopPhone: "062 888 929",
+  shopPhone: "060 000 000",
   shopHours: "Pon–sub: 09–19 h",
 };

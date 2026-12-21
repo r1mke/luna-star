@@ -69,11 +69,11 @@ describe.skipIf(!reachable)("admin customers and settings", () => {
       trackingUrl: "https://kurir.example/{{trackingNumber}}",
       stockLowThreshold: 2,
       exchangeWindowDays: 21,
-      shopName: "Mavi Star",
+      shopName: "Luna Star",
       shopStreet: "Ulica 1",
       shopPostalCode: "72240",
       shopCity: "Kakanj",
-      shopPhone: "062 888 929",
+      shopPhone: "060 000 000",
       shopHours: "Pon–pet",
       adminEmail: "admin@example.com",
     };
