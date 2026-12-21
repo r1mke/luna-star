@@ -49,7 +49,7 @@ export type ProductCardData = {
   slug: string;
   name: string;
   image: CardImage | null;
-  /** Shown on hover (desktop) when available. */
+  /** Second photo of the first color, shown on hover (desktop); null when there is none. */
   hoverImage: CardImage | null;
   /** First 5 color swatches; `moreColors` counts the rest ("+N"). */
   colors: { name: string; hex: string }[];
@@ -79,11 +79,12 @@ function pickImages(row: ListingRow): { image: CardImage | null; hoverImage: Car
   });
   const firstColor = row.colors[0]?.id;
   const ofFirst = row.images.filter((i) => i.colorId === firstColor || i.colorId === null);
-  const rest = row.images.filter((i) => !ofFirst.includes(i));
-  const ordered = [...ofFirst, ...rest];
+  const ordered = ofFirst.length > 0 ? ofFirst : row.images;
   return {
     image: ordered[0] ? strip(ordered[0]) : null,
-    hoverImage: ordered[1] ? strip(ordered[1]) : null,
+    // Hover shows another photo of the SAME color only (e.g. back view). Never
+    // another color: the card would look like the product changed color.
+    hoverImage: ofFirst[1] ? strip(ofFirst[1]) : null,
   };
 }
 

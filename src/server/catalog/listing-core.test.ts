@@ -109,10 +109,25 @@ describe("buildListingPage", () => {
 });
 
 describe("toProductCard", () => {
-  it("uses the first color's image, a hover image, swatches and in-stock size range", () => {
+  it("uses a second photo of the same color as the hover image", () => {
+    const base = row("a");
+    const firstColor = base.colors[0]!.id;
+    const withBack = {
+      ...base,
+      images: [
+        ...base.images,
+        { ...base.images[0]!, url: "/a/crna-ledja.jpg", colorId: firstColor },
+      ],
+    };
+    const card = toProductCard(priceRows([withBack], ctx, MONDAY)[0]!, 3);
+    expect(card.hoverImage?.url).toBe("/a/crna-ledja.jpg");
+  });
+
+  it("uses the first color's image, no hover image from another color, swatches and size range", () => {
     const card = toProductCard(priceRows([row("a")], ctx, MONDAY)[0]!, 3);
     expect(card.image?.url).toBe("/a/crna.jpg");
-    expect(card.hoverImage).toMatchObject({ url: "/a/puder.jpg", alt: "Artikal a" });
+    // The only other photo is a different color, so hovering must not swap to it.
+    expect(card.hoverImage).toBeNull();
     expect(card.colors).toHaveLength(2);
     expect(card.moreColors).toBe(0);
     expect(card.sizeRange).toBe("S–M");
