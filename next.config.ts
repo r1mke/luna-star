@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 
 import { env } from "./src/env";
+import { contentSecurityPolicy } from "./src/server/security-headers";
 
 // Headers are resolved at build time: SITE_INDEXABLE must be set for the build.
 const indexable = env.SITE_INDEXABLE === "true";
@@ -9,6 +10,14 @@ const indexable = env.SITE_INDEXABLE === "true";
 const NOINDEX = { key: "X-Robots-Tag", value: "noindex, nofollow" };
 
 const securityHeaders = [
+  {
+    key: "Content-Security-Policy",
+    value: contentSecurityPolicy({
+      dev: env.NODE_ENV === "development",
+      https: env.VERCEL === "1",
+      cloudinary: Boolean(env.CLOUDINARY_CLOUD_NAME),
+    }),
+  },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },

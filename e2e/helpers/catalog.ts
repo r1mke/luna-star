@@ -58,6 +58,7 @@ export function pngFile(name = "foto.png", width = 80, height = 100) {
  */
 export async function createProductInDb(name: string, basePrice: number) {
   const id = randomUUID();
+  const variantId = randomUUID();
   const slug = `e2e-${id}`;
   await withDb(async (db) => {
     await db.query(
@@ -78,10 +79,10 @@ export async function createProductInDb(name: string, basePrice: number) {
        JOIN "ProductColor" pc ON pc."productId" = p.id
        JOIN "Size" s ON s."systemId" = p."sizeSystemId"
        WHERE p.id = $1`,
-      [id, randomUUID(), `E2E-${randomBytes(6).toString("hex")}`],
+      [id, variantId, `E2E-${randomBytes(6).toString("hex")}`],
     );
   });
-  return { id, slug, name };
+  return { id, slug, name, variantId };
 }
 
 /** Deletes through the admin, so the shop's cached lists forget the product too. */
