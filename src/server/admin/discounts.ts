@@ -112,14 +112,6 @@ export async function getAdminDiscount(id: string) {
   return db.discount.findUnique({ where: { id }, select: DISCOUNT_SELECT });
 }
 
-/** Options for linking a homepage banner. */
-export async function listDiscountOptions() {
-  return db.discount.findMany({
-    orderBy: { createdAt: "desc" },
-    select: { id: true, label: true },
-  });
-}
-
 const PREVIEW_LIMIT = 50;
 
 export type DiscountPreview = {

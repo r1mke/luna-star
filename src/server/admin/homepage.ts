@@ -1,5 +1,6 @@
 import "server-only";
 
+import { flattenCategories } from "@/domain/category-rules";
 import { discountPhase, periodPhase } from "@/domain/discount-admin";
 import { moveItem, type MoveDirection } from "@/domain/ordering";
 import type { Prisma } from "@/generated/prisma/client";
@@ -223,5 +224,25 @@ export async function previewHomepage(
   return {
     promoMessages: promo?.type === "PROMO_BAR" ? promo.config.messages : null,
     sections: await resolveSections(visible, now),
+  };
+}
+
+/** Select options of the section editor; categories are referenced by slug. */
+export async function getSectionFormOptions() {
+  const [categories, discounts] = await Promise.all([
+    db.category.findMany({
+      select: { id: true, parentId: true, name: true, slug: true, position: true },
+    }),
+    db.discount.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { id: true, label: true },
+    }),
+  ]);
+  return {
+    categories: flattenCategories(categories).map((c) => ({
+      value: c.slug,
+      label: `${"— ".repeat(c.depth)}${c.name}`,
+    })),
+    discounts: discounts.map((d) => ({ value: d.id, label: d.label })),
   };
 }
