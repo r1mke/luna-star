@@ -30,7 +30,9 @@ const serverSchema = z.object({
    * production (see `orderLookupSecret()`); optional here so `next build`
    * works without it.
    */
-  ORDER_LOOKUP_SECRET: optional(z.string().min(32, { error: "must be at least 32 characters" })),
+  ORDER_LOOKUP_SECRET: optional(
+    z.string().min(32, { error: "must be at least 32 characters" }).optional(),
+  ),
   /** Encrypts session cookies (Auth.js). Required at production runtime; see authSecret(). */
   AUTH_SECRET: optional(z.string().min(32, { error: "must be at least 32 characters" }).optional()),
   /** Resend API key. Unset: e-mails go to the console (dev) / in-memory outbox (tests). */

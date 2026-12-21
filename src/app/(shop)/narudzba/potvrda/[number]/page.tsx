@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -36,6 +37,8 @@ async function Confirmation({ params, searchParams }: Props) {
   const [{ number }, query, cookieStore] = await Promise.all([params, searchParams, cookies()]);
   if (!ORDER_NUMBER.test(number)) notFound();
   const wantsAccount = query.nalog === "1";
+  // The token check reads the clock: request-time only.
+  await io();
   const order = await getOrderForConfirmation(number, cookieStore.get(ORDER_COOKIE_NAME)?.value);
 
   return (

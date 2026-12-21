@@ -1,11 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
-import { formatDate, formatDateTime } from "./format-date";
+import { formatDate, formatDateTime, formatDay } from "./format-date";
 
-describe("date formatting", () => {
-  it("uses Sarajevo time, across midnight and DST", () => {
-    expect(formatDate(new Date("2026-12-31T23:30:00Z"))).toBe("1. 1. 2027.");
-    expect(formatDateTime(new Date("2026-12-05T08:05:00Z"))).toBe("5. 12. 2026. u 09:05");
-    expect(formatDateTime(new Date("2026-07-05T08:05:00Z"))).toBe("5. 7. 2026. u 10:05");
-  });
+it("formats in the Sarajevo time zone", () => {
+  const date = new Date("2026-12-31T23:05:00Z");
+  expect(formatDate(date)).toBe("01.01.2027.");
+  expect(formatDateTime(date)).toBe("01.01.2027. 00:05");
+  // Summer time.
+  expect(formatDateTime(new Date("2026-07-05T08:05:00Z"))).toBe("05.07.2026. 10:05");
+  expect(formatDay("2026-12-01")).toBe("01.12.2026.");
+  expect(formatDay("2026-12")).toBe("12.2026.");
 });

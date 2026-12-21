@@ -3,11 +3,11 @@ import "server-only";
 import type { ExchangeReason, ExchangeStatus, ExchangeType } from "@/domain";
 import { requestAvailability, type RequestAvailability } from "@/domain/exchange-request";
 import { paginate, type Page } from "@/domain/listing-filters";
-import { trackingLink } from "@/domain/tracking";
 import type { RefundMethod } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 import { getShopSettings } from "@/server/settings";
 import { accountIdSchema, orderNumberSchema } from "@/shared/schemas/account";
+import { trackingLink } from "@/shared/tracking";
 
 import { eligibilityItemSelect, toEligibilityItem } from "./eligibility";
 

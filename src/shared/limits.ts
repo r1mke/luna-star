@@ -86,6 +86,18 @@ export const LIMITS = {
   /** Saved delivery addresses per customer. */
   ADDRESSES_MAX: 10,
   WISHLIST_MAX: 200,
+
+  // --- admin settings and reports (values in Setting rows, no own column) --
+  /** Highest shipping fee staff can set (100,00 KM); catches typing mistakes. */
+  SHIPPING_FEE_MAX: 10_000,
+  STOCK_LOW_THRESHOLD_MAX: 1_000,
+  EXCHANGE_WINDOW_DAYS_MIN: 1,
+  EXCHANGE_WINDOW_DAYS_MAX: 365,
+  SHOP_HOURS_MAX: 160,
+  /** Admin search box (`?q=`). */
+  ADMIN_SEARCH_MAX: 100,
+  /** Longest report period (about 3 years). */
+  REPORT_DAYS_MAX: 1_100,
 } as const;
 
 export type LimitKey = keyof typeof LIMITS;

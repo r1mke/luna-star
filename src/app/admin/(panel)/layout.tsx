@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 
-import { Skeleton } from "@/components/ui";
+import { AdminShell, AdminShellSkeleton } from "@/components/admin/admin-shell";
 import { requireAdmin } from "@/server/auth/guards";
 
 /**
@@ -11,22 +11,13 @@ import { requireAdmin } from "@/server/auth/guards";
  */
 export default function AdminPanelLayout({ children }: { children: ReactNode }) {
   return (
-    <Suspense fallback={<PanelSkeleton />}>
+    <Suspense fallback={<AdminShellSkeleton />}>
       <AdminGate>{children}</AdminGate>
     </Suspense>
   );
 }
 
 async function AdminGate({ children }: { children: ReactNode }) {
-  await requireAdmin();
-  return children;
-}
-
-function PanelSkeleton() {
-  return (
-    <section className="mx-auto flex max-w-xl flex-col items-center px-4 py-20" aria-busy="true">
-      <Skeleton className="h-10 w-56" />
-      <Skeleton className="mt-4 h-6 w-72" />
-    </section>
-  );
+  const user = await requireAdmin();
+  return <AdminShell user={user}>{children}</AdminShell>;
 }

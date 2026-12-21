@@ -3,11 +3,11 @@ import "server-only";
 import type { OrderStatus } from "@/domain";
 import { requestAvailability, type RequestAvailability } from "@/domain/exchange-request";
 import { paginate, type Page } from "@/domain/listing-filters";
-import { trackingLink } from "@/domain/tracking";
 import { db } from "@/server/db";
 import { eligibilityItemSelect, toEligibilityItem } from "@/server/exchanges/eligibility";
 import { getShopSettings } from "@/server/settings";
 import { orderNumberSchema } from "@/shared/schemas/account";
+import { trackingLink } from "@/shared/tracking";
 
 /**
  * The customer's own orders, always filtered by the signed-in user's id.

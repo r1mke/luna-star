@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { checkReplacements, coveredQuantity, requestAvailability } from "./exchange-request";
 import { MS_PER_DAY } from "./time";
+import type { ExchangeStatus } from "./types";
 
 describe("coveredQuantity", () => {
   it("ignores rejected requests and sums the others", () => {
@@ -27,6 +28,27 @@ describe("coveredQuantity", () => {
   it("adds returns recorded by the admin to open requests", () => {
     expect(coveredQuantity([{ type: "RETURN", status: "PENDING", quantity: 1 }], 1)).toBe(2);
     expect(coveredQuantity([], 2)).toBe(2);
+  });
+});
+
+describe("coveredQuantity in admin returns", () => {
+  const one = (type: "EXCHANGE" | "RETURN", status: ExchangeStatus) => ({
+    type,
+    status,
+    quantity: 1,
+  });
+
+  it("counts open requests and exchanges of any stage on top of returned units", () => {
+    expect(coveredQuantity([], 2)).toBe(2);
+    expect(coveredQuantity([one("RETURN", "PENDING")], 1)).toBe(2);
+    expect(coveredQuantity([one("RETURN", "APPROVED")], 1)).toBe(2);
+    expect(coveredQuantity([one("EXCHANGE", "COMPLETED")], 1)).toBe(2);
+  });
+
+  it("does not count received returns twice and frees rejected units", () => {
+    expect(coveredQuantity([one("RETURN", "ITEM_RECEIVED")], 1)).toBe(1);
+    expect(coveredQuantity([one("RETURN", "COMPLETED"), one("RETURN", "PENDING")], 1)).toBe(2);
+    expect(coveredQuantity([one("EXCHANGE", "REJECTED")], 0)).toBe(0);
   });
 });
 
