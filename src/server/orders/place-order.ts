@@ -83,7 +83,8 @@ class Abort extends Error {
  */
 export async function placeOrder(
   input: unknown,
-  ctx: { ip: string; now?: Date },
+  /** `userId`: the signed-in customer (from the session, never from the client). */
+  ctx: { ip: string; now?: Date; userId?: string | null },
 ): Promise<PlaceOrderResult> {
   const rl = await rateLimit(`order:${ctx.ip}`, ORDER_RATE_LIMIT);
   if (!rl.ok) return { status: "RATE_LIMITED", message: PLACE_ORDER_MESSAGES.rateLimited };
@@ -161,6 +162,7 @@ export async function placeOrder(
           data: {
             number,
             status: "NEW",
+            userId: ctx.userId ?? null,
             fullName: data.fullName,
             email: data.email.toLowerCase(),
             phone: data.phone,

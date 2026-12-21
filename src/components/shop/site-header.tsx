@@ -35,7 +35,7 @@ export async function SiteHeader() {
           <Link href="/pretraga" aria-label="Pretraga" className={`${iconLink} lg:hidden`}>
             <SearchIcon />
           </Link>
-          <Link href="/prijava" aria-label="Moj nalog" className={iconLink}>
+          <Link href="/moj-nalog" aria-label="Moj nalog" className={iconLink}>
             <UserIcon />
           </Link>
           <CartButton />

@@ -27,6 +27,7 @@ export const EXCHANGE_STATUSES = [
   "NEW_SHIPMENT_SENT",
   "REFUNDED",
   "COMPLETED",
+  "EXPIRED",
 ] as const;
 export type ExchangeStatus = (typeof EXCHANGE_STATUSES)[number];
 
@@ -75,6 +76,7 @@ export const EXCHANGE_STATUS_LABELS: Record<ExchangeStatus, string> = {
   NEW_SHIPMENT_SENT: "Nova pošiljka poslana",
   REFUNDED: "Novac vraćen",
   COMPLETED: "Završeno",
+  EXPIRED: "Isteklo",
 };
 
 export const EXCHANGE_REASON_LABELS: Record<ExchangeReason, string> = {

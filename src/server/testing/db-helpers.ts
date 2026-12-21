@@ -3,13 +3,22 @@
  */
 import type { PrismaClient } from "@/generated/prisma/client";
 
+/**
+ * Only a missing database may skip tests, and only locally. Broken
+ * configuration (e.g. env validation) always fails, and so does CI.
+ */
 export async function isDatabaseReachable(): Promise<boolean> {
-  if (!process.env.DATABASE_URL) return false;
+  const { DATABASE_URL, CI } = process.env;
+  if (!DATABASE_URL) {
+    if (CI) throw new Error("DATABASE_URL is not set in CI");
+    return false;
+  }
+  const { db } = await import("@/server/db");
   try {
-    const { db } = await import("@/server/db");
     await db.$queryRaw`SELECT 1`;
     return true;
-  } catch {
+  } catch (error) {
+    if (CI) throw error;
     return false;
   }
 }

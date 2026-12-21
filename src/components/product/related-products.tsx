@@ -21,6 +21,7 @@ export function ProductGrid({ products }: { products: ProductCardView[] }) {
       {products.map((p) => (
         <li key={p.id}>
           <ProductCard
+            id={p.id}
             slug={p.slug}
             name={p.name}
             imageUrl={p.imageUrl}

@@ -81,6 +81,32 @@ export const LIMITS = {
   CART_LINES_MAX: 50,
   DISCOUNT_PERCENT_MIN: 1,
   DISCOUNT_PERCENT_MAX: 90,
+
+  // --- customer account (enforced by the server, no DB constraint) ---------
+  /** Saved delivery addresses per customer. */
+  ADDRESSES_MAX: 10,
+  WISHLIST_MAX: 200,
+
+  // --- admin settings and reports (values in Setting rows, no own column) --
+  /** Highest shipping fee staff can set (100,00 KM); catches typing mistakes. */
+  SHIPPING_FEE_MAX: 10_000,
+  STOCK_LOW_THRESHOLD_MAX: 1_000,
+  EXCHANGE_WINDOW_DAYS_MIN: 1,
+  EXCHANGE_WINDOW_DAYS_MAX: 365,
+  SHOP_HOURS_MAX: 160,
+  /** Admin search box (`?q=`). */
+  ADMIN_SEARCH_MAX: 100,
+  /** Longest report period (about 3 years). */
+  REPORT_DAYS_MAX: 1_100,
+
+  // --- admin catalog (application rules, no DB column) ---------------------
+  /** Images per product colour. */
+  PRODUCT_IMAGES_PER_COLOR_MAX: 10,
+  /** One upload; below Vercel's 4.5 MB request body limit (the form downsizes bigger photos). */
+  UPLOAD_MAX_BYTES: 4 * 1024 * 1024,
+  /** Longest side of an uploaded image, in pixels. */
+  UPLOAD_MAX_SIDE: 8000,
+  BUNDLE_ITEMS_MAX: 6,
 } as const;
 
 export type LimitKey = keyof typeof LIMITS;

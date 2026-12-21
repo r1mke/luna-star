@@ -165,7 +165,7 @@ Sve vrijednosti ispod se mijenjaju u adminu (Postavke / Stranice), bez programer
 **Zamjena** (tipična pravila BiH webshopova)
 - Rok: **14 dana** od prijema pošiljke.
 - Artikal mora biti nenošen, neopran, s originalnim etiketama i u originalnom pakovanju.
-- Ne mijenjaju se: donji veš, kupaći kostimi i čarape (higijenski razlozi).
+- Ne mijenjaju se: donji veš, kupaći kostimi i čarape (higijenski razlozi), osim uz razlog „Oštećeno” ili „Pogrešan artikal”.
 - Trošak dostave kod zamjene zbog veličine ili želje kupca snosi kupac; kod greške butika (pogrešan ili oštećen artikal) trošak snosi butik.
 - Sniženi artikli mogu se mijenjati za drugu veličinu istog artikla.
 - Napomena: Zakon o zaštiti potrošača u BiH kod prodaje na daljinu daje pravo i na odustanak od kupovine u roku od 14 dana. Konačan tekst treba provjeriti s klijentom ili pravnikom prije lansiranja.
@@ -188,7 +188,8 @@ Sve vrijednosti ispod se mijenjaju u adminu (Postavke / Stranice), bez programer
 2. Bira artikal i količinu, razlog (*Pogrešna veličina / Ne odgovara mi / Oštećeno / Pogrešan artikal / Drugo* + opis), novu veličinu ili boju (prikazuje se samo ono što je na zalihi) i, opcionalno, fotografiju.
 3. Admin vidi zahtjev u modulu *Zamjene*. Na **Odobri** sistem atomski rezerviše novu veličinu; na **Odbij** upisuje razlog. Kupac u oba slučaja dobija e-mail.
 4. Kurir donosi novi artikal i preuzima stari (ili kupac prvo šalje stari). Admin označava prijem, a zaliha starog artikla se vraća.
-5. Ako nova veličina više nije dostupna, admin može ponuditi drugi artikal iste vrijednosti.
+5. Odobrena zamjena čuva novi komad **14 dana**. Ako stari artikal ne stigne do tada, zahtjev automatski dobija status *Isteklo*, a komad se vraća na zalihu (dnevna provjera).
+6. Ako nova veličina više nije dostupna, admin može ponuditi drugi artikal iste vrijednosti.
 
 **Otvoreno pitanje:** nalog obavezan za svaku narudžbu ili ne?
 - **Preporuka:** kupovina dozvoljena i bez naloga, uz kvačicu „Napravi nalog” na checkoutu. Nalog se kasnije može napraviti s istim e-mailom/telefonom i prethodne narudžbe se automatski povezuju (nakon potvrde e-maila). Svaki obavezni korak na checkoutu smanjuje broj narudžbi, a zamjena svejedno ide kroz portal.

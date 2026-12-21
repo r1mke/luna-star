@@ -37,7 +37,9 @@ export default async function ExchangePage() {
 
       <h2>Artikli koji se ne mijenjaju</h2>
       <p>
-        Iz higijenskih razloga ne mijenjamo <strong>donji veš, kupaće kostime i čarape</strong>.
+        Iz higijenskih razloga ne mijenjamo <strong>donji veš, kupaće kostime i čarape</strong>,
+        osim ako su stigli oštećeni ili smo poslali pogrešan artikal. U tom slučaju zahtjev
+        pošaljite iz svog naloga i odaberite razlog „Oštećeno” ili „Pogrešan artikal”.
       </p>
 
       <h2>Troškovi dostave</h2>

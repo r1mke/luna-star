@@ -3,7 +3,7 @@
 Svaka faza i odluka se bilježi ovdje, najnovije na vrhu sekcije „Dnevnik”.
 
 ## Trenutna faza
-**Plan izrade** (`docs/03-plan-izrade.md`) čeka odobrenje i naloge za servise
+**Izrada, talas 2:** portal kupca i zamjene (F3.3–3.4) + admin panel (F4)
 
 Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo samo vlasniku dok se ne podijeli)
 
@@ -11,8 +11,8 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 |---|---|---|
 | 0 | Analiza, moduli, tehnologije, pitanja | 🟢 uglavnom gotovo (ostala manja pitanja) |
 | 1 | Dizajn: shop (4 ekrana) i admin (4 ekrana) | 🟢 prihvaćeno (mockup v3) |
-| 2 | Plan izrade (zadaci po agentima, redoslijed, kriteriji prihvatanja) | 🟡 `docs/03-plan-izrade.md` v1 čeka odobrenje |
-| 3 | Izrada | ⚪ čeka |
+| 2 | Plan izrade (zadaci po agentima, redoslijed, kriteriji prihvatanja) | 🟢 `docs/03-plan-izrade.md` v2, u primjeni |
+| 3 | Izrada | 🟡 F0, F1, F2 i F3.1–3.2 spojeni u `main`; F3.3–3.4 i F4 završeni, PR otvoren; F5–F8 čekaju |
 | 4 | Testiranje, SEO provjera, lansiranje | ⚪ čeka |
 
 ## Odluke
@@ -40,6 +40,10 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 | 2026-12-20 | **E-mail obavezan na checkoutu** | Odgovor klijenta: sve obavijesti idu e-mailom |
 | 2026-12-20 | **Bez Figme**: dizajn se potvrđuje na Design platnu, a konačni dizajn je sama aplikacija | Odgovor klijenta |
 | 2026-12-20 | Dizajn (shop v2/v3 + admin v2) prihvaćen kao osnova za izradu | Korisnik zatražio plan izrade |
+| 2026-12-21 | Zamjena s drugačijom cijenom: admin vidi upozorenje, razlika se rješava ručno | Odgovor klijenta |
+| 2026-12-21 | Odbijen zahtjev: kupac može poslati novi unutar 14 dana | Odgovor klijenta |
+| 2026-12-21 | Donji veš, kupaći i čarape: zahtjev samo uz razlog „Oštećeno” ili „Pogrešan artikal” | Odgovor klijenta |
+| 2026-12-21 | Odobrena zamjena čuva komad 14 dana; ako artikal ne stigne, zahtjev ističe i komad se automatski vraća na zalihu | Odgovor klijenta |
 
 ## Pitanja za klijenta (otvorena)
 1. Logo: postoji li vektorska verzija (SVG/AI/PDF) ili PNG s providnom pozadinom?
@@ -54,6 +58,23 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 - Adresa/telefon, domena, kurir/dostava, pravila zamjene, veličine, nalozi, dodatne funkcije, fotografije: vidi tabelu „Odluke”.
 
 ## Dnevnik
+
+### 2026-12-21: talas 2 završen (F3.3–3.4 i F4)
+- Portal, Admin-A i Admin-B pregledani i spojeni na `f4/integracija`.
+- Dodato pri spajanju: pravilo za higijenske artikle, automatski istek odobrene zamjene (dnevni cron `/api/cron/exchange-expiry`, status „Isteklo”), uklonjeni duplikati (datumi, praćenje, iznosi u KM, brojanje vraćenih komada).
+- Ispravljeno: integracijski testovi više se ne preskaču tiho; greška u logu na potvrdi narudžbe; narudžbe prijavljenih kupaca sada se vežu za nalog.
+- Provjere: 1006 unit, 168 integracijskih, E2E na 3 veličine ekrana.
+- **Prije produkcije:** `CRON_SECRET` i `CLOUDINARY_*` u Vercel env varijablama. Bez `CRON_SECRET` rezervacije ne ističu, bez Cloudinaryja nema uploada slika.
+- Odgođeno: fotografija uz zahtjev, zamjena oštećenog za isti artikal (čeka odluku), cijena po varijanti u adminu, 301 za promijenjene slugove (F6), čišćenje nesačuvanih slika.
+
+### 2026-12-21: talas 2 pokrenut
+- Talas 1 je spojen u `main` (PR #6, CI zelen). PR #7 (hover na kartici ne mijenja boju) je spojen u `main` 21.12.
+- Agenti talasa 2 su 20.12. prekinuti prije nego što su napisali kod. Okruženja su popravljena (instalacija, migracije, seed), a agenti ponovo pokrenuti:
+  - **Portal** (`f3/portal`): narudžbe, zahtjevi za zamjenu/povrat, adrese, lista želja, podaci;
+  - **Admin-A** (`f4/admin-a`): layout, pregled, narudžbe, zamjene i povrati, kupci, izvještaji, postavke;
+  - **Admin-B** (`f4/admin-b`): proizvodi i zaliha, slike, kategorije, sniženja, kompleti, početna, zabranjene riječi.
+- Zajednički E2E helperi (`e2e/helpers/auth.ts`): prijava kupca i admina, direktan pristup bazi.
+- Odgođeno: fotografija uz zahtjev za zamjenu (čeka modul za upload iz Admin-B).
 
 ### 2026-12-20: Faze 2–4, talas 1
 - Korisnik odobrio nastavak razvoja.

@@ -69,6 +69,8 @@ enum ExchangeStatus {
   NEW_SHIPMENT_SENT
   REFUNDED
   COMPLETED
+  /// Approved exchange whose item never arrived; the reservation was released.
+  EXPIRED
 }
 
 enum ExchangeReason {

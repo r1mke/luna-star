@@ -279,7 +279,14 @@ export function toBundleCards(
 
 /** Homepage body (everything except the promo bar), resolved for `now`. */
 export async function getHomepage(now: Date): Promise<HomepageSection[]> {
-  const sections = await getVisibleSections(now);
+  return resolveSections(await getVisibleSections(now), now);
+}
+
+/** Loads products, categories and bundles for the given sections (also used by the admin preview). */
+export async function resolveSections(
+  sections: readonly VisibleSection[],
+  now: Date,
+): Promise<HomepageSection[]> {
   const resolved = await Promise.all(
     sections.map(async (section): Promise<HomepageSection | null> => {
       switch (section.type) {

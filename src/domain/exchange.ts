@@ -2,25 +2,48 @@
 import { DomainError } from "./errors";
 import { assertAmount, assertQuantity } from "./money";
 import { MS_PER_DAY } from "./time";
-import type { ExchangeStatus, ExchangeType, OrderStatus } from "./types";
+import type { ExchangeReason, ExchangeStatus, ExchangeType, OrderStatus } from "./types";
 
 // --- State machine ----------------------------------------------------------
 
 const TRANSITIONS: Record<ExchangeStatus, readonly ExchangeStatus[]> = {
   PENDING: ["APPROVED", "REJECTED"],
-  APPROVED: ["ITEM_RECEIVED"],
+  APPROVED: ["ITEM_RECEIVED", "EXPIRED"],
   REJECTED: [],
   ITEM_RECEIVED: ["NEW_SHIPMENT_SENT", "REFUNDED"],
   NEW_SHIPMENT_SENT: ["COMPLETED"],
   REFUNDED: ["COMPLETED"],
   COMPLETED: [],
+  EXPIRED: [],
 };
 
 /** Statuses that only exist for one request type. */
 const TYPE_ONLY: Partial<Record<ExchangeStatus, ExchangeType>> = {
   NEW_SHIPMENT_SENT: "EXCHANGE",
   REFUNDED: "RETURN",
+  // Only an exchange holds a reserved piece.
+  EXPIRED: "EXCHANGE",
 };
+
+/** Closed without goods coming back: the units can be requested or returned again. */
+export const VOID_EXCHANGE_STATUSES = [
+  "REJECTED",
+  "EXPIRED",
+] as const satisfies readonly ExchangeStatus[];
+
+export const isVoidExchange = (status: ExchangeStatus): boolean =>
+  (VOID_EXCHANGE_STATUSES as readonly ExchangeStatus[]).includes(status);
+
+/** How long an approved exchange keeps the replacement reserved. */
+export const RESERVATION_DAYS = 14;
+
+/** When the reservation of an exchange approved at `approvedAt` ends. */
+export const reservationDeadline = (approvedAt: Date): Date =>
+  new Date(approvedAt.getTime() + RESERVATION_DAYS * MS_PER_DAY);
+
+/** Exchanges approved at or before this instant have expired by `now`. */
+export const reservationCutoff = (now: Date): Date =>
+  new Date(now.getTime() - RESERVATION_DAYS * MS_PER_DAY);
 
 export function canTransitionExchange(
   type: ExchangeType,
@@ -93,8 +116,19 @@ export const ELIGIBILITY_MESSAGES: Record<EligibilityFailure, string> = {
   NOTHING_SELECTED: "Odaberite barem jedan artikal i količinu.",
   QUANTITY_EXCEEDED: "Tražena količina je veća od količine koju možete zamijeniti ili vratiti.",
   NOT_EXCHANGEABLE:
-    "Odabrani artikal se ne može zamijeniti ni vratiti (npr. donji veš, kupaći kostimi i čarape).",
+    "Donji veš, kupaće kostime i čarape možete prijaviti samo ako su oštećeni ili ako smo poslali pogrešan artikal.",
 };
+
+/** The shop's own mistakes. */
+const FAULT_REASONS: readonly ExchangeReason[] = ["DAMAGED", "WRONG_ITEM"];
+
+/**
+ * Hygiene categories (`exchangeable = false`) can be requested only when the
+ * shop made a mistake; every other category for any reason.
+ */
+export function isReasonAllowed(categoryExchangeable: boolean, reason: ExchangeReason): boolean {
+  return categoryExchangeable || FAULT_REASONS.includes(reason);
+}
 
 const ELIGIBLE_ORDER_STATUSES: readonly OrderStatus[] = ["DELIVERED", "PARTIALLY_RETURNED"];
 
@@ -120,7 +154,7 @@ export interface EligibilityItem {
 
 /**
  * Checks, in order: order delivered → within window → something selected →
- * every item exchangeable → quantities available. Requested lines with the same
+ * reason allowed for every item → quantities available. Requested lines with the same
  * orderItemId are summed; lines with quantity 0 are ignored.
  * Throws DomainError `UNKNOWN_ORDER_ITEM` if a requested id is not in `items`
  * (the caller must only pass items of the customer's own order).
@@ -131,6 +165,7 @@ export function checkEligibility({
   now,
   items,
   requested,
+  reason,
   windowDays = DEFAULT_EXCHANGE_WINDOW_DAYS,
 }: {
   orderStatus: OrderStatus;
@@ -138,6 +173,7 @@ export function checkEligibility({
   now: Date;
   items: readonly EligibilityItem[];
   requested: readonly { orderItemId: string; quantity: number }[];
+  reason: ExchangeReason;
   windowDays?: number;
 }): EligibilityResult {
   if (!ELIGIBLE_ORDER_STATUSES.includes(orderStatus) || deliveredAt === null) {
@@ -162,7 +198,9 @@ export function checkEligibility({
     if (item === undefined) {
       throw new DomainError("UNKNOWN_ORDER_ITEM", `order item ${orderItemId} is not in the order`);
     }
-    if (!item.categoryExchangeable) return { ok: false, reason: "NOT_EXCHANGEABLE" };
+    if (!isReasonAllowed(item.categoryExchangeable, reason)) {
+      return { ok: false, reason: "NOT_EXCHANGEABLE" };
+    }
     if (quantity + item.alreadyRequestedQuantity > item.quantity) exceeded = true;
   }
   if (exceeded) return { ok: false, reason: "QUANTITY_EXCEEDED" };

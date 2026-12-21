@@ -21,6 +21,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  images: {
+    // Photos uploaded in the admin (src/server/uploads); only our own Cloudinary account.
+    remotePatterns: env.CLOUDINARY_CLOUD_NAME
+      ? [new URL(`https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/**`)]
+      : [],
+  },
   turbopack: {
     rules: {
       "*.css": {
