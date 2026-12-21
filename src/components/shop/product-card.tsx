@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { WishlistButton } from "@/components/account/wishlist-button";
 import { Price, Skeleton, cn } from "@/components/ui";
 import type { ProductCardData } from "@/server/catalog/listing";
 
@@ -68,6 +69,11 @@ export function ProductCard({
         )}
         <Badges product={product} />
       </div>
+      <WishlistButton
+        productId={product.id}
+        productName={product.name}
+        className="absolute top-2 right-2 z-10"
+      />
       <h3 className="text-[15px] leading-snug font-medium">
         <Link
           href={`/proizvod/${product.slug}`}

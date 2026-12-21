@@ -145,7 +145,7 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
               Pretraga
             </Link>
             <Link
-              href="/prijava"
+              href="/moj-nalog"
               onClick={() => setOpen(false)}
               className="flex min-h-11 items-center"
             >

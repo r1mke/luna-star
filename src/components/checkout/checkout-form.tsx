@@ -11,6 +11,7 @@ import { CartEmpty } from "@/components/cart/cart-view";
 import { cart as cartStore, useCart } from "@/components/cart/cart-store";
 import { useHydrated, usePricedCart } from "@/components/cart/use-priced-cart";
 import { Button, FieldError, fieldErrorId, Input, Label } from "@/components/ui";
+import type { CheckoutPrefill } from "@/server/account/profile";
 import type { CityOption } from "@/server/cities";
 import { formatKM } from "@/shared/format";
 import { LIMITS } from "@/shared/limits";
@@ -62,9 +63,12 @@ export function CheckoutSkeleton() {
 export function CheckoutForm({
   cities,
   kakanjFree,
+  prefill,
 }: {
   cities: CityOption[];
   kakanjFree: boolean;
+  /** Saved data of the signed-in customer (editable); null for guests. */
+  prefill: CheckoutPrefill | null;
 }) {
   const router = useRouter();
   const hydrated = useHydrated();
@@ -75,7 +79,7 @@ export function CheckoutForm({
   const form = useForm<CheckoutFormInput, unknown, CheckoutFormValues>({
     resolver: zodResolver(checkoutFormSchema),
     mode: "onTouched",
-    defaultValues: DEFAULTS,
+    defaultValues: { ...DEFAULTS, ...prefill },
   });
   const {
     register,
@@ -299,19 +303,22 @@ export function CheckoutForm({
           </label>
           <FieldError id={fieldErrorId("acceptTerms")} message={errors.acceptTerms?.message} />
 
-          <label className="flex min-h-11 cursor-pointer items-start gap-3">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-5 flex-none accent-navy"
-              {...register("createAccount")}
-            />
-            <span className="text-sm">
-              Napravi nalog s ovim podacima
-              <span className="block text-muted">
-                Pratite narudžbe i jednostavno zatražite zamjenu. Nalog potvrđujete nakon narudžbe.
+          {!prefill && (
+            <label className="flex min-h-11 cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                className="mt-0.5 size-5 flex-none accent-navy"
+                {...register("createAccount")}
+              />
+              <span className="text-sm">
+                Napravi nalog s ovim podacima
+                <span className="block text-muted">
+                  Pratite narudžbe i jednostavno zatražite zamjenu. Nalog potvrđujete nakon
+                  narudžbe.
+                </span>
               </span>
-            </span>
-          </label>
+            </label>
+          )}
         </div>
 
         {submitError && (

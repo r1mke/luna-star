@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
+import { WishlistButton } from "@/components/account/wishlist-button";
 import { cart } from "@/components/cart/cart-store";
 import { cn } from "@/components/ui";
 import {
@@ -149,9 +150,16 @@ export function ProductConfigurator({
               {price.discountLabel}
             </span>
           )}
-          <h1 className="mt-3.5 mb-1.5 font-serif text-4xl leading-[1.08] font-medium sm:text-[44px]">
-            {product.name}
-          </h1>
+          <div className="mt-3.5 mb-1.5 flex items-start justify-between gap-3">
+            <h1 className="font-serif text-4xl leading-[1.08] font-medium sm:text-[44px]">
+              {product.name}
+            </h1>
+            <WishlistButton
+              productId={product.id}
+              productName={product.name}
+              className="relative flex-none"
+            />
+          </div>
           {variant && <div className="text-[13px] text-muted">Šifra: {variant.sku}</div>}
         </div>
 
