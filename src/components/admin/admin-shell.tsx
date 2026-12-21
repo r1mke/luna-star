@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Skeleton, StarIcon } from "@/components/ui";
+import { Skeleton, LogoSymbol } from "@/components/ui";
 import { signOutAction } from "@/server/auth/actions";
 import type { CurrentUser } from "@/server/auth/guards";
 import { hasAdminAccess } from "@/server/auth/policy";
@@ -69,7 +69,7 @@ function Brand() {
       href="/admin"
       className="inline-flex min-h-11 items-center gap-2 font-serif text-xl font-semibold text-white focus-visible:outline-white"
     >
-      <StarIcon size={16} className="text-gold" />
+      <LogoSymbol className="h-7 w-auto" />
       Mavi Star admin
     </Link>
   );

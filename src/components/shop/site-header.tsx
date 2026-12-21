@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { StarIcon } from "@/components/ui";
+import { Logo } from "@/components/ui";
 import { getMainNavigation } from "@/server/catalog/navigation";
 
 import { CartButton } from "./cart-button";
@@ -23,13 +23,8 @@ export async function SiteHeader() {
             <SearchIcon />
           </Link>
         </div>
-        <Link
-          href="/"
-          aria-label="Mavi Star – početna"
-          className="flex min-h-11 items-center gap-1.5 font-serif text-[28px] leading-none font-semibold tracking-wide text-navy sm:text-[34px]"
-        >
-          Mavi Star
-          <StarIcon size={16} className="-mt-3 text-gold" />
+        <Link href="/" aria-label="Mavi Star – početna" className="flex min-h-11 items-center">
+          <Logo className="text-[14px] text-navy min-[360px]:text-[20px] sm:text-[28px]" />
         </Link>
         <div className="flex items-center justify-end">
           <Link href="/pretraga" aria-label="Pretraga" className={`${iconLink} lg:hidden`}>

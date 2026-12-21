@@ -41,7 +41,7 @@ export function shopJsonLd(shop: ShopSettings["shop"], url: ToUrl) {
         name: shop.name,
         url: home,
         image: url("/og.jpg"),
-        logo: url("/icon.jpg"),
+        logo: url("/brand/logo.png"),
         telephone: normalizeBaPhone(shop.phone) ?? shop.phone,
         address: {
           "@type": "PostalAddress",

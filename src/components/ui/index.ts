@@ -6,4 +6,5 @@ export { Input } from "./input";
 export { Label } from "./label";
 export { Price } from "./price";
 export { Skeleton } from "./skeleton";
+export { Logo, LogoSymbol } from "./logo";
 export { StarIcon } from "./star-icon";
