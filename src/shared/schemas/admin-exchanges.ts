@@ -116,3 +116,35 @@ export const exchangeNoteSchema = z.object({
   internalNote: optionalText(LIMITS.INTERNAL_NOTE_MAX),
 });
 export type ExchangeNote = z.output<typeof exchangeNoteSchema>;
+
+/**
+ * Parses a processing form by its `step` field; the browser and the server
+ * action use the same function. Null for an unknown step.
+ */
+export function parseExchangeStep(form: FormData) {
+  const plain = Object.fromEntries(form);
+  switch (form.get("step")) {
+    case "decision":
+      return exchangeDecisionSchema
+        .transform((v) => ({ step: "decision" as const, ...v }))
+        .safeParse(decisionFormInput(form));
+    case "received":
+      return exchangeReceivedSchema
+        .transform((v) => ({ step: "received" as const, ...v }))
+        .safeParse(receivedFormInput(form));
+    case "shipment":
+      return exchangeShipmentSchema
+        .transform((v) => ({ step: "shipment" as const, ...v }))
+        .safeParse(plain);
+    case "refund":
+      return exchangeRefundSchema
+        .transform((v) => ({ step: "refund" as const, ...v }))
+        .safeParse(plain);
+    case "complete":
+      return exchangeCompleteSchema
+        .transform((v) => ({ step: "complete" as const, ...v }))
+        .safeParse(plain);
+    default:
+      return null;
+  }
+}
