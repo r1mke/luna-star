@@ -1,18 +1,17 @@
-import type { Metadata } from "next";
-
 import { ButtonLink } from "@/components/ui";
 import { getShopSettings } from "@/server/settings";
 import { normalizeBaPhone } from "@/shared/schemas/common";
 import { SHOP_INFO } from "@/shared/shop-info";
+import { pageMetadata } from "@/shared/page-metadata";
 
 import { InfoPage } from "../_components/info-page";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Kontakt",
   description:
     "Butik Mavi Star, Branilaca bb, Sunce 2, 72240 Kakanj. Telefon 062 888 929, radno vrijeme pon–sub 09–19 h.",
-  alternates: { canonical: "/kontakt" },
-};
+  path: "/kontakt",
+});
 
 const FACEBOOK_URL = "https://www.facebook.com/p/MaviStar-61585275013484/";
 /** Kakanj town centre; OpenStreetMap needs no API key. */

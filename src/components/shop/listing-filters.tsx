@@ -5,7 +5,7 @@ import { useId, useOptimistic, useState, useTransition, type FormEvent } from "r
 
 import { cn } from "@/components/ui";
 import type { ListingFacets } from "@/server/catalog/listing";
-import { listingHref, type ListingQuery } from "@/shared/schemas/listing";
+import { listingHref, type ListingQuery } from "@/shared/listing-query";
 
 const groupTitle = "mb-3 text-[13px] font-bold tracking-[0.1em] uppercase";
 

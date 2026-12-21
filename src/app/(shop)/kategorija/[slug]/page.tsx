@@ -2,10 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 
+import { JsonLd } from "@/components/json-ld";
 import { ListingBody, ListingHeader } from "@/components/shop/listing-view";
+import { absoluteUrl } from "@/server/absolute-url";
 import { listProducts } from "@/server/catalog/listing";
 import { categoryHref, getCategoryTree } from "@/server/catalog/navigation";
 import { categoryPath } from "@/server/catalog/category-tree";
+import { breadcrumbJsonLd } from "@/server/seo/json-ld";
+import { pageMetadata } from "@/shared/page-metadata";
 import { listingHref, parseListingQuery, type RawSearchParams } from "@/shared/schemas/listing";
 
 type Props = {
@@ -32,12 +36,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const description = node.seoDescription ?? excerpt(node.description);
   // Canonical drops filters and sort but keeps the page, so filtered URLs are not indexed as duplicates.
   const canonical = listingHref(categoryHref(slug), { page: query.page });
-  return {
-    title,
-    description,
-    alternates: { canonical },
-    openGraph: { title, description, url: canonical },
-  };
+  return pageMetadata({ title, description, path: canonical });
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
@@ -69,6 +68,12 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbJsonLd(
+          path.map((n) => ({ name: n.name, path: categoryHref(n.slug) })),
+          absoluteUrl,
+        )}
+      />
       <ListingHeader
         crumbs={[
           { label: "Početna", href: "/" },

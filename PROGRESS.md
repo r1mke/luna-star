@@ -12,7 +12,7 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 | 0 | Analiza, moduli, tehnologije, pitanja | 🟢 uglavnom gotovo (ostala manja pitanja) |
 | 1 | Dizajn: shop (4 ekrana) i admin (4 ekrana) | 🟢 prihvaćeno (mockup v3) |
 | 2 | Plan izrade (zadaci po agentima, redoslijed, kriteriji prihvatanja) | 🟢 `docs/03-plan-izrade.md` v2, u primjeni |
-| 3 | Izrada | 🟡 F0–F4 spojeni u `main`; F5 (e-mailovi) završen na grani `f5/emailovi`; F6–F8 čekaju |
+| 3 | Izrada | 🟡 F0–F4 spojeni u `main`; F5 (e-mailovi, PR #9) i F6 (SEO, `f6/seo`) čekaju spajanje; F7 u toku; F8 čeka |
 | 4 | Testiranje, SEO provjera, lansiranje | ⚪ čeka |
 
 ## Odluke
@@ -58,6 +58,13 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 - Adresa/telefon, domena, kurir/dostava, pravila zamjene, veličine, nalozi, dodatne funkcije, fotografije: vidi tabelu „Odluke”.
 
 ## Dnevnik
+
+### 2026-12-21: Faza 6, SEO, feedovi i brzina
+- `sitemap.xml`, canonical i slika za dijeljenje na svim javnim stranicama; strukturirani podaci za butik (adresa, radno vrijeme), proizvod (cijena u KM, dostupnost, dostava, povrat) i putanju kategorija.
+- Feed za Google Merchant i Meta katalog: `/feed/proizvodi.xml`, jedna stavka po boji i veličini. `brand` je uvijek „Mavi Star”, a artikli sa zabranjenom riječi se izostavljaju.
+- Promjena adrese (sluga) proizvoda ili kategorije: stara adresa trajno vodi na novu (308). Nepostojeći proizvod i kategorija sada stvarno vraćaju 404 (ranije 200).
+- Stranica proizvoda učitava 37 % manje JavaScripta (1.065 → 673 KB). Lighthouse lokalno, mobilni: proizvod 65 → 73, početna 80 → 84, kategorija 89 → 94; pristupačnost 100.
+- **Cilj iz plana (brzina ≥ 90) još nije dostignut** na proizvodu i početnoj. SEO ocjena je niska dok je indeksiranje namjerno isključeno; mjeri se ponovo kod lansiranja.
 
 ### 2026-12-21: Faza 5, e-mail obavijesti
 - PR #8 (portal i admin) spojen u `main` uz odobrenje klijenta.

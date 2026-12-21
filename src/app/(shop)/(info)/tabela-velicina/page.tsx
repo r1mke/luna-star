@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/shared/page-metadata";
 
 import { InfoPage } from "../_components/info-page";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Tabela veličina",
   description:
     "Tabela veličina za žensku i mušku odjeću (S–XXL), obuću (36–46) i dječiju odjeću po uzrastu, s mjerama u centimetrima.",
-  alternates: { canonical: "/tabela-velicina" },
-};
+  path: "/tabela-velicina",
+});
 
 type Table = { id: string; caption: string; head: string[]; rows: string[][] };
 

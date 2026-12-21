@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { HTML_LIMITED_BOT_UA_RE } from "next/dist/shared/lib/router/utils/html-bots";
 
 import { env } from "./src/env";
 
@@ -21,6 +22,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Next streams title, description and canonical after <head> is sent. Google ignores a
+  // canonical outside <head>, so Googlebot waits for them like the bots Next lists itself.
+  htmlLimitedBots: new RegExp(`Googlebot|${HTML_LIMITED_BOT_UA_RE.source}`, "i"),
   images: {
     // Photos uploaded in the admin (src/server/uploads); only our own Cloudinary account.
     remotePatterns: env.CLOUDINARY_CLOUD_NAME

@@ -5,6 +5,7 @@ import { moveItem, type MoveDirection } from "@/domain/ordering";
 import { slugify } from "@/domain/slug";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
+import { claimSlug, recordSlugChange } from "@/server/seo/slug-redirects";
 import type { Tx } from "@/server/stock";
 import { LIMITS } from "@/shared/limits";
 import type { CategoryFormData } from "@/shared/schemas/category-admin";
@@ -58,6 +59,7 @@ export async function createCategory(data: CategoryFormData): Promise<{ id: stri
     await lockTree(tx);
     const { slugSource } = await parentInfo(tx, data.parentId, data.name);
     const slug = await resolveSlug(data.slug, slugSource, "kategorija", takenSlugs(tx));
+    await claimSlug(tx, "CATEGORY", slug);
     return tx.category.create({
       data: { ...data, slug, position: await nextPosition(tx, data.parentId) },
       select: { id: true },
@@ -91,7 +93,10 @@ export async function updateCategory(
         ...(moved && { position: await nextPosition(tx, data.parentId) }),
       },
     });
-    if (slug !== current.slug) await renameInHomepage(tx, current.slug, slug);
+    if (slug !== current.slug) {
+      await renameInHomepage(tx, current.slug, slug);
+      await recordSlugChange(tx, { kind: "CATEGORY", id, from: current.slug, to: slug });
+    }
     return { slug, oldImage: current.imageUrl };
   });
   if (oldImage && oldImage !== data.imageUrl) await removeUnusedImages([oldImage]);

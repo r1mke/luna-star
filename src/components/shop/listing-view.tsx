@@ -190,7 +190,11 @@ export function ListingBody({
       <aside aria-label="Filteri" className="hidden w-60 shrink-0 lg:block">
         {filters}
       </aside>
-      <section aria-label="Artikli" className="min-w-0 flex-1">
+      <section aria-labelledby="listing-items" className="min-w-0 flex-1">
+        {/* Keeps the heading levels in order: page title → list → product cards. */}
+        <h2 id="listing-items" className="sr-only">
+          Artikli
+        </h2>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <p className="text-sm text-muted" role="status" data-testid="result-count">
             {result.total} {articlesWord(result.total)}

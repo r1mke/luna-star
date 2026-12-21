@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SHOP_INFO } from "@/shared/shop-info";
+import { pageMetadata } from "@/shared/page-metadata";
 
 import { DraftMarker, InfoPage } from "../_components/info-page";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Politika privatnosti",
   description: "Koje lične podatke Mavi Star prikuplja pri narudžbi, zašto i koliko dugo ih čuva.",
-  alternates: { canonical: "/privatnost" },
-};
+  path: "/privatnost",
+});
 
 export default function PrivacyPage() {
   const { address, phone } = SHOP_INFO;
