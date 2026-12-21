@@ -1,34 +1,23 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
-import { hash } from "@node-rs/argon2";
-import { expect, test, type Page } from "@playwright/test";
-import "dotenv/config";
-import { Client } from "pg";
+import { expect, test } from "@playwright/test";
+
+import {
+  E2E_PASSWORD as PASSWORD,
+  createVerifiedUser,
+  login,
+  randomIpHeaders,
+  uniqueEmail,
+  withDb,
+} from "./helpers/auth";
 
 /**
  * Customer and admin auth flows against the running app.
  * Verification links are hashed at rest, so the spec issues its own token
  * straight in the database (instead of reading an e-mail) and opens the link.
  */
-const PASSWORD = "e2e duga lozinka";
-
-async function withDb<T>(fn: (db: Client) => Promise<T>): Promise<T> {
-  const db = new Client({ connectionString: process.env.DATABASE_URL });
-  await db.connect();
-  try {
-    return await fn(db);
-  } finally {
-    await db.end();
-  }
-}
-
-const uniqueEmail = (prefix: string) =>
-  `${prefix}-${Date.now().toString(36)}-${randomBytes(3).toString("hex")}@example.com`;
-
 /** Fresh client IP per test so the per-IP rate limits never interfere between runs. */
-test.use({
-  extraHTTPHeaders: { "x-forwarded-for": `10.${[1, 2, 3].map(() => randomBytes(1)[0]).join(".")}` },
-});
+test.use({ extraHTTPHeaders: randomIpHeaders() });
 
 async function issueVerificationToken(email: string): Promise<string> {
   const raw = randomBytes(32).toString("base64url");
@@ -44,24 +33,6 @@ async function issueVerificationToken(email: string): Promise<string> {
     );
   });
   return raw;
-}
-
-async function createVerifiedUser(email: string, role: "CUSTOMER" | "STAFF" | "OWNER") {
-  const passwordHash = await hash(PASSWORD);
-  await withDb((db) =>
-    db.query(
-      `INSERT INTO "User" (id, email, name, role, "passwordHash", "emailVerified", "updatedAt")
-       VALUES ($1, $2, 'E2E Test', $3, $4, now(), now())`,
-      [randomUUID(), email, role, passwordHash],
-    ),
-  );
-}
-
-async function login(page: Page, path: string, email: string, password = PASSWORD) {
-  await page.goto(path);
-  await page.getByLabel("E-mail").fill(email);
-  await page.locator("input[name=password]").fill(password);
-  await page.getByRole("button", { name: "Prijavi se" }).click();
 }
 
 test.describe("customer account", () => {
