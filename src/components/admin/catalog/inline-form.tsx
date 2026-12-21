@@ -98,7 +98,12 @@ export function ColorForm({
   const suffix = color ? `: ${color.name}` : "";
   const isHex = /^#[0-9A-Fa-f]{6}$/.test(values.hex);
   return (
-    <form ref={formRef} onSubmit={onSubmit} noValidate className="w-full sm:w-auto sm:min-w-0 sm:flex-1">
+    <form
+      ref={formRef}
+      onSubmit={onSubmit}
+      noValidate
+      className="w-full sm:w-auto sm:min-w-0 sm:flex-1"
+    >
       <div className="flex flex-wrap gap-2">
         <input
           type="color"
