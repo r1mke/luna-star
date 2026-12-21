@@ -81,6 +81,11 @@ export const LIMITS = {
   CART_LINES_MAX: 50,
   DISCOUNT_PERCENT_MIN: 1,
   DISCOUNT_PERCENT_MAX: 90,
+
+  // --- customer account (enforced by the server, no DB constraint) ---------
+  /** Saved delivery addresses per customer. */
+  ADDRESSES_MAX: 10,
+  WISHLIST_MAX: 200,
 } as const;
 
 export type LimitKey = keyof typeof LIMITS;

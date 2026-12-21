@@ -4,6 +4,7 @@ import { revalidateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 
 import { env } from "@/env";
+import { getCurrentUser } from "@/server/auth/guards";
 import { productTag } from "@/server/cache-tags";
 import { ORDER_COOKIE_NAME, ORDER_TOKEN_TTL_MS, signOrderToken } from "@/server/orders/order-token";
 import { orderLookupSecret, placeOrder, type PlaceOrderResult } from "@/server/orders/place-order";
@@ -21,7 +22,12 @@ export async function placeOrderAction(input: unknown): Promise<PlaceOrderAction
   // Resolve the secret first: a missing production secret must fail before an
   // order is committed, never after (the customer would retry and order twice).
   const secret = orderLookupSecret();
-  const result = await placeOrder(input, { ip: clientIp(await headers()) });
+  // A signed-in customer's order belongs to the account; guests stay guests.
+  const user = await getCurrentUser();
+  const result = await placeOrder(input, {
+    ip: clientIp(await headers()),
+    userId: user?.id ?? null,
+  });
 
   if (result.status === "IGNORED") {
     return { status: "OK", orderNumber: result.orderNumber, createAccount: false };

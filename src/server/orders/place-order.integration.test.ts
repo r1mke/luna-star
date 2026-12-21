@@ -128,6 +128,19 @@ describe.skipIf(!reachable)("placeOrder", () => {
     expect(await stockOf(variant.id)).toBe(3);
   });
 
+  it("links the order to the signed-in customer from the session, never from the input", async () => {
+    const { variant } = await createVariantFixture(db, { stock: 5 });
+    const user = await db.user.create({ data: { email: "kupac@example.com" } });
+    const input = { ...customer(), lines: [{ variantId: variant.id, quantity: 1 }] };
+
+    const own = await mod.placeOrder(input, { ip: nextIp(), userId: user.id });
+    const forged = await place({ ...input, userId: user.id });
+    if (own.status !== "OK" || forged.status !== "OK") throw new Error("expected two orders");
+    const read = (id: string) => db.order.findUniqueOrThrow({ where: { id } });
+    expect((await read(own.orderId)).userId).toBe(user.id);
+    expect((await read(forged.orderId)).userId).toBeNull();
+  });
+
   it("ignores prices, totals and zones sent by the client", async () => {
     const { variant } = await createVariantFixture(db, { stock: 5, basePrice: 5000 });
 
