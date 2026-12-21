@@ -97,6 +97,15 @@ describe("exchangeRequestSchema", () => {
       EXCHANGE_REQUEST_MESSAGES.describeReason,
     ]);
   });
+  it("reports a missing replacement together with a missing reason", () => {
+    expect(messages({ reason: "", items: [{ orderItemId: "i1", quantity: 1 }] })).toEqual([
+      EXCHANGE_REQUEST_MESSAGES.chooseReason,
+      EXCHANGE_REQUEST_MESSAGES.chooseReplacement,
+    ]);
+    for (const garbage of [null, "x", {}, { ...valid, items: [null] }]) {
+      expect(exchangeRequestSchema.safeParse(garbage).success).toBe(false);
+    }
+  });
   it("rejects duplicate lines and invalid quantities", () => {
     const line = valid.items[0];
     expect(messages({ items: [line, line] })).toHaveLength(1);

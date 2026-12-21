@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
+import { unstable_rethrow } from "next/navigation";
 import type { UseFormRegisterReturn } from "react-hook-form";
 
 import { FieldError, Input, Label, fieldErrorId } from "@/components/ui";
@@ -42,6 +43,16 @@ export function FormField({
       <FieldError id={fieldErrorId(id)} message={error} />
     </div>
   );
+}
+
+/** Whether a rejected server action is a redirect, which Next is already following. */
+export function isNavigation(error: unknown): boolean {
+  try {
+    unstable_rethrow(error);
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 export const CONNECTION_ERROR =

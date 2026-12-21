@@ -13,6 +13,7 @@ import { noteSchema } from "./common";
 export const EXCHANGE_REQUEST_MESSAGES = {
   noItems: "Odaberite barem jedan artikal",
   chooseReplacement: "Odaberite novu veličinu ili boju",
+  chooseReason: "Odaberite razlog",
   describeReason: "Ukratko opišite razlog",
 } as const;
 
@@ -20,7 +21,7 @@ export const exchangeRequestSchema = z
   .object({
     orderNumber: orderNumberSchema,
     type: z.enum(EXCHANGE_TYPES),
-    reason: z.enum(EXCHANGE_REASONS),
+    reason: z.enum(EXCHANGE_REASONS, { error: EXCHANGE_REQUEST_MESSAGES.chooseReason }),
     note: noteSchema,
     items: z
       .array(
@@ -37,25 +38,31 @@ export const exchangeRequestSchema = z
         error: MESSAGES.invalid,
       }),
   })
-  .superRefine((v, ctx) => {
-    if (v.reason === "OTHER" && !v.note) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["note"],
-        message: EXCHANGE_REQUEST_MESSAGES.describeReason,
-      });
-    }
-    if (v.type !== "EXCHANGE") return;
-    v.items.forEach((item, i) => {
-      if (!item.newVariantId) {
+  .superRefine(
+    (v, ctx) => {
+      if (v.reason === "OTHER" && !v.note) {
         ctx.addIssue({
           code: "custom",
-          path: ["items", i, "newVariantId"],
-          message: EXCHANGE_REQUEST_MESSAGES.chooseReplacement,
+          path: ["note"],
+          message: EXCHANGE_REQUEST_MESSAGES.describeReason,
         });
       }
-    });
-  });
+      if (v.type !== "EXCHANGE") return;
+      v.items.forEach((item, i) => {
+        if (!item?.newVariantId) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["items", i, "newVariantId"],
+            message: EXCHANGE_REQUEST_MESSAGES.chooseReplacement,
+          });
+        }
+      });
+    },
+    {
+      // Also run when other fields are invalid, so the form shows every error at once.
+      when: ({ value }) => Array.isArray((value as { items?: unknown } | null)?.items),
+    },
+  );
 
 export type ExchangeRequestInput = z.input<typeof exchangeRequestSchema>;
 export type ExchangeRequestValues = z.output<typeof exchangeRequestSchema>;

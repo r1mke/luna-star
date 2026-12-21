@@ -8,9 +8,11 @@ import { requireUser } from "@/server/auth/guards";
 
 export const metadata: Metadata = { title: "Moji podaci" };
 
-export default async function ProfilePage() {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function ProfilePage({ searchParams }: Props) {
   const user = await requireUser({ returnTo: "/moj-nalog/podaci" });
-  const profile = await getProfile(user.id);
+  const [profile, query] = await Promise.all([getProfile(user.id), searchParams]);
   return (
     <>
       <PageTitle intro={`E-mail za prijavu: ${profile.email}`}>Moji podaci</PageTitle>
@@ -20,7 +22,7 @@ export default async function ProfilePage() {
       </section>
       <section className="mt-12">
         <SectionTitle id="password-title">Promjena lozinke</SectionTitle>
-        <PasswordForm />
+        <PasswordForm changed={query.lozinka === "1"} />
       </section>
     </>
   );

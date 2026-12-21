@@ -12,7 +12,7 @@ import type { CityOption } from "@/server/cities";
 import { LIMITS } from "@/shared/limits";
 import { addressSchema, type AddressInput, type AddressValues } from "@/shared/schemas/account";
 
-import { CONNECTION_ERROR, FormField } from "./form-field";
+import { CONNECTION_ERROR, isNavigation, FormField } from "./form-field";
 import { Notice } from "./parts";
 
 export function AddressForm({
@@ -56,8 +56,8 @@ export function AddressForm({
         if (field in defaults && message) setError(field as keyof AddressInput, { message });
       }
       setFormError(r.message);
-    } catch {
-      setFormError(CONNECTION_ERROR);
+    } catch (e) {
+      if (!isNavigation(e)) setFormError(CONNECTION_ERROR);
     }
   };
 

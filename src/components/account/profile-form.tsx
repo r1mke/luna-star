@@ -9,7 +9,7 @@ import { Button } from "@/components/ui";
 import { LIMITS } from "@/shared/limits";
 import { profileSchema, type ProfileInput, type ProfileValues } from "@/shared/schemas/account";
 
-import { CONNECTION_ERROR, FormField } from "./form-field";
+import { CONNECTION_ERROR, isNavigation, FormField } from "./form-field";
 import { Notice } from "./parts";
 
 export function ProfileForm({ name, phone }: { name: string; phone: string }) {
@@ -34,8 +34,8 @@ export function ProfileForm({ name, phone }: { name: string; phone: string }) {
         if (message) setError(field, { message });
       }
       setResult(r);
-    } catch {
-      setResult({ status: "ERROR", message: CONNECTION_ERROR });
+    } catch (e) {
+      if (!isNavigation(e)) setResult({ status: "ERROR", message: CONNECTION_ERROR });
     }
   };
 

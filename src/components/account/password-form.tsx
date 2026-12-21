@@ -13,12 +13,13 @@ import {
   type ChangePasswordValues,
 } from "@/shared/schemas/account";
 
-import { CONNECTION_ERROR, FormField } from "./form-field";
+import { CONNECTION_ERROR, FormField, isNavigation } from "./form-field";
 import { Notice } from "./parts";
 
 const FIELDS = ["currentPassword", "newPassword", "confirmPassword"] as const;
 
-export function PasswordForm() {
+/** On success the action redirects back here with `?lozinka=1` (`changed`). */
+export function PasswordForm({ changed }: { changed: boolean }) {
   const [result, setResult] = useState<AccountActionResult | null>(null);
   const {
     register,
@@ -36,16 +37,14 @@ export function PasswordForm() {
     setResult(null);
     try {
       const r = await changePasswordAction(values);
-      if (r.status === "OK") reset();
-      else {
-        for (const field of FIELDS) {
-          const message = r.fieldErrors?.[field];
-          if (message) setError(field, { message });
-        }
+      for (const field of FIELDS) {
+        const message = r.status === "ERROR" ? r.fieldErrors?.[field] : undefined;
+        if (message) setError(field, { message });
       }
       setResult(r);
-    } catch {
-      setResult({ status: "ERROR", message: CONNECTION_ERROR });
+    } catch (e) {
+      if (isNavigation(e)) reset();
+      else setResult({ status: "ERROR", message: CONNECTION_ERROR });
     }
   };
 
@@ -82,12 +81,9 @@ export function PasswordForm() {
         error={errors.confirmPassword?.message}
         registration={register("confirmPassword")}
       />
-      {result && (
-        <Notice tone={result.status === "OK" ? "info" : "error"}>
-          {result.status === "OK"
-            ? "Lozinka je promijenjena. Odjavili smo vas sa svih drugih uređaja."
-            : result.message}
-        </Notice>
+      {result?.status === "ERROR" && <Notice tone="error">{result.message}</Notice>}
+      {changed && !result && !isSubmitting && (
+        <Notice>Lozinka je promijenjena. Odjavili smo vas sa svih drugih uređaja.</Notice>
       )}
       <Button type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Spremamo…" : "Promijeni lozinku"}

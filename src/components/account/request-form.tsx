@@ -16,7 +16,7 @@ import {
   type ExchangeRequestValues,
 } from "@/shared/schemas/exchange-request";
 
-import { CONNECTION_ERROR } from "./form-field";
+import { CONNECTION_ERROR, isNavigation } from "./form-field";
 import { Notice } from "./parts";
 
 type FormValues = {
@@ -116,8 +116,8 @@ export function RequestForm({
       setError(result.message);
       // Show what is still available (another request, stock changed).
       router.refresh();
-    } catch {
-      setError(CONNECTION_ERROR);
+    } catch (e) {
+      if (!isNavigation(e)) setError(CONNECTION_ERROR);
     }
   };
 

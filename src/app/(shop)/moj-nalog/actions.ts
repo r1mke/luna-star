@@ -63,5 +63,7 @@ export async function changePasswordAction(input: unknown): Promise<AccountActio
     await signOut({ redirect: false });
     redirect("/prijava");
   }
-  return { status: "OK" };
+  // Redirect instead of returning: Next re-renders the page within this request,
+  // where `auth()` still sees the old cookie; a redirect renders with the new one.
+  redirect("/moj-nalog/podaci?lozinka=1");
 }

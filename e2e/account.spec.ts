@@ -33,26 +33,32 @@ type Item = {
   otherId: string;
 };
 
+/**
+ * An exchangeable product with two in-stock variants. The two pieces this spec
+ * orders per run are added first, so repeated runs do not sell out the seed.
+ */
 async function pickItem(): Promise<Item> {
-  const { rows } = await withDb((db) =>
-    db.query<Item>(`
+  return withDb(async (db) => {
+    const { rows } = await db.query<Item>(`
       SELECT v.id AS "variantId", p.id AS "productId", p.name, p.slug, c.name AS color,
              s.label AS size, v.sku, COALESCE(v."priceOverride", p."basePrice") AS price,
              (SELECT o.id FROM "Variant" o
-              WHERE o."productId" = p.id AND o.id <> v.id AND o.stock >= 3
+              WHERE o."productId" = p.id AND o.id <> v.id AND o.stock >= 4
               ORDER BY o.id LIMIT 1) AS "otherId"
       FROM "Variant" v
       JOIN "Product" p ON p.id = v."productId"
       JOIN "Category" cat ON cat.id = p."categoryId"
       JOIN "Color" c ON c.id = v."colorId"
       JOIN "Size" s ON s.id = v."sizeId"
-      WHERE p.status = 'PUBLISHED' AND cat.exchangeable AND v.stock >= 10
+      WHERE p.status = 'PUBLISHED' AND cat.exchangeable AND v.stock >= 4
         AND EXISTS (SELECT 1 FROM "Variant" o
-                    WHERE o."productId" = p.id AND o.id <> v.id AND o.stock >= 3)
-      ORDER BY v.stock DESC, v.id LIMIT 1`),
-  );
-  if (!rows[0]) throw new Error("No suitable product in the database (seed it)");
-  return rows[0];
+                    WHERE o."productId" = p.id AND o.id <> v.id AND o.stock >= 4)
+      ORDER BY p.slug, v.id LIMIT 1`);
+    const item = rows[0];
+    if (!item) throw new Error("No suitable product in the database (seed it)");
+    await db.query(`UPDATE "Variant" SET stock = stock + 2 WHERE id = $1`, [item.variantId]);
+    return item;
+  });
 }
 
 /** Inserts an order delivered `deliveredDaysAgo` days ago; returns its number. */
@@ -193,7 +199,7 @@ test.describe("customer portal", () => {
     await page.waitForURL("/moj-nalog");
     await page.getByRole("link", { name: new RegExp(number) }).click();
     await expect(heading(page, `Narudžba ${number}`)).toBeVisible();
-    await expect(page.getByTestId("status")).toHaveText("Nova");
+    await expect(page.getByTestId("status").filter({ visible: true })).toHaveText("Nova");
     await expect(page.getByRole("link", { name: "Zatraži zamjenu ili povrat" })).toHaveCount(0);
 
     // 4. Delivered (as the admin would): the request can be sent.
@@ -290,7 +296,7 @@ test.describe("customer portal", () => {
     for (const path of [`/moj-nalog/narudzbe/${number}`, `/moj-nalog/narudzbe/${number}/zahtjev`]) {
       await page.goto(path);
       await expect(heading(page, "Nije pronađeno")).toBeVisible();
-      expect(await page.content()).not.toContain("Branilaca");
+      expect(await page.content()).not.toContain("Amra Test");
     }
   });
 

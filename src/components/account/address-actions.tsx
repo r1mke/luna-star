@@ -9,7 +9,7 @@ import {
 import type { AccountActionResult } from "@/app/(shop)/moj-nalog/actions";
 import { Button, ButtonLink } from "@/components/ui";
 
-import { CONNECTION_ERROR } from "./form-field";
+import { CONNECTION_ERROR, isNavigation } from "./form-field";
 
 /** Edit / make default / delete (with an inline confirmation) for one address. */
 export function AddressActions({ id, isDefault }: { id: string; isDefault: boolean }) {
@@ -23,8 +23,8 @@ export function AddressActions({ id, isDefault }: { id: string; isDefault: boole
       try {
         const r = await action(id);
         if (r.status === "ERROR") setError(r.message);
-      } catch {
-        setError(CONNECTION_ERROR);
+      } catch (e) {
+        if (!isNavigation(e)) setError(CONNECTION_ERROR);
       }
     });
 
