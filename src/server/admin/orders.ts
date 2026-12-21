@@ -102,7 +102,7 @@ export async function getOrderDetail(orderId: string) {
   const order = await db.order.findUnique({
     where: { id: orderId },
     include: {
-      user: { select: { id: true, isFlagged: true, flaggedReason: true } },
+      user: { select: { id: true, createdAt: true, isFlagged: true, flaggedReason: true } },
       items: {
         orderBy: { id: "asc" },
         include: { product: { select: { slug: true } } },
