@@ -34,6 +34,7 @@ export type RequestFormItem = {
   finalUnitPrice: number;
   /** Units that can still be requested; 0 = already covered by requests/returns. */
   remaining: number;
+  /** false = hygiene category: only damaged or wrongly sent items (`isReasonAllowed`). */
   exchangeable: boolean;
   /** Other variants of the same product that are in stock. */
   options: ReplacementOption[];

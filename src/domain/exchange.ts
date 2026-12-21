@@ -2,7 +2,7 @@
 import { DomainError } from "./errors";
 import { assertAmount, assertQuantity } from "./money";
 import { MS_PER_DAY } from "./time";
-import type { ExchangeStatus, ExchangeType, OrderStatus } from "./types";
+import type { ExchangeReason, ExchangeStatus, ExchangeType, OrderStatus } from "./types";
 
 // --- State machine ----------------------------------------------------------
 
@@ -93,8 +93,19 @@ export const ELIGIBILITY_MESSAGES: Record<EligibilityFailure, string> = {
   NOTHING_SELECTED: "Odaberite barem jedan artikal i količinu.",
   QUANTITY_EXCEEDED: "Tražena količina je veća od količine koju možete zamijeniti ili vratiti.",
   NOT_EXCHANGEABLE:
-    "Odabrani artikal se ne može zamijeniti ni vratiti (npr. donji veš, kupaći kostimi i čarape).",
+    "Donji veš, kupaće kostime i čarape možete prijaviti samo ako su oštećeni ili ako smo poslali pogrešan artikal.",
 };
+
+/** The shop's own mistakes. */
+const FAULT_REASONS: readonly ExchangeReason[] = ["DAMAGED", "WRONG_ITEM"];
+
+/**
+ * Hygiene categories (`exchangeable = false`) can be requested only when the
+ * shop made a mistake; every other category for any reason.
+ */
+export function isReasonAllowed(categoryExchangeable: boolean, reason: ExchangeReason): boolean {
+  return categoryExchangeable || FAULT_REASONS.includes(reason);
+}
 
 const ELIGIBLE_ORDER_STATUSES: readonly OrderStatus[] = ["DELIVERED", "PARTIALLY_RETURNED"];
 
@@ -120,7 +131,7 @@ export interface EligibilityItem {
 
 /**
  * Checks, in order: order delivered → within window → something selected →
- * every item exchangeable → quantities available. Requested lines with the same
+ * reason allowed for every item → quantities available. Requested lines with the same
  * orderItemId are summed; lines with quantity 0 are ignored.
  * Throws DomainError `UNKNOWN_ORDER_ITEM` if a requested id is not in `items`
  * (the caller must only pass items of the customer's own order).
@@ -131,6 +142,7 @@ export function checkEligibility({
   now,
   items,
   requested,
+  reason,
   windowDays = DEFAULT_EXCHANGE_WINDOW_DAYS,
 }: {
   orderStatus: OrderStatus;
@@ -138,6 +150,7 @@ export function checkEligibility({
   now: Date;
   items: readonly EligibilityItem[];
   requested: readonly { orderItemId: string; quantity: number }[];
+  reason: ExchangeReason;
   windowDays?: number;
 }): EligibilityResult {
   if (!ELIGIBLE_ORDER_STATUSES.includes(orderStatus) || deliveredAt === null) {
@@ -162,7 +175,9 @@ export function checkEligibility({
     if (item === undefined) {
       throw new DomainError("UNKNOWN_ORDER_ITEM", `order item ${orderItemId} is not in the order`);
     }
-    if (!item.categoryExchangeable) return { ok: false, reason: "NOT_EXCHANGEABLE" };
+    if (!isReasonAllowed(item.categoryExchangeable, reason)) {
+      return { ok: false, reason: "NOT_EXCHANGEABLE" };
+    }
     if (quantity + item.alreadyRequestedQuantity > item.quantity) exceeded = true;
   }
   if (exceeded) return { ok: false, reason: "QUANTITY_EXCEEDED" };

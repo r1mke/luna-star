@@ -96,6 +96,35 @@ async function createDeliveredOrder(userId: string, item: Item, deliveredDaysAgo
   });
 }
 
+/**
+ * An unpublished copy of the item in a hidden hygiene category (not visible in
+ * the shop, so other specs are unaffected).
+ */
+async function createHygieneItem(item: Item): Promise<Item> {
+  const [categoryId, productId, variantId] = [randomUUID(), randomUUID(), randomUUID()];
+  const name = "E2E čarape";
+  const sku = `E2E-${variantId.slice(0, 8)}`;
+  await withDb(async (db) => {
+    await db.query(
+      `INSERT INTO "Category" (id, name, slug, "isVisible", exchangeable, "updatedAt")
+       VALUES ($1, 'E2E higijena', $2, false, false, now())`,
+      [categoryId, `e2e-higijena-${categoryId}`],
+    );
+    await db.query(
+      `INSERT INTO "Product" (id, name, slug, "categoryId", "sizeSystemId", "basePrice", status, "updatedAt")
+       SELECT $1, $2, $3, $4, "sizeSystemId", "basePrice", 'DRAFT', now()
+       FROM "Product" WHERE id = $5`,
+      [productId, name, `e2e-carape-${productId}`, categoryId, item.productId],
+    );
+    await db.query(
+      `INSERT INTO "Variant" (id, "productId", "colorId", "sizeId", sku, stock, "updatedAt")
+       SELECT $1, $2, "colorId", "sizeId", $3, 0, now() FROM "Variant" WHERE id = $4`,
+      [variantId, productId, sku, item.variantId],
+    );
+  });
+  return { ...item, variantId, productId, name, sku };
+}
+
 async function signIn(page: Page, prefix: string, redirect = "/moj-nalog") {
   const email = uniqueEmail(prefix);
   const id = await createVerifiedUser(email, "CUSTOMER");
@@ -287,6 +316,29 @@ test.describe("customer portal", () => {
     await page.goto(`/moj-nalog/narudzbe/${number}`);
     await expect(page.getByText(/Rok za zamjenu ili povrat istekao je/)).toBeVisible();
     await expect(page.getByRole("link", { name: "Zatraži zamjenu ili povrat" })).toHaveCount(0);
+  });
+
+  test("a hygiene item can be reported only as damaged or wrongly sent", async ({ page }) => {
+    const hygiene = await createHygieneItem(item);
+    const user = await signIn(page, "higijena");
+    const number = await createDeliveredOrder(user.id, hygiene, 1);
+    await page.goto(`/moj-nalog/narudzbe/${number}/zahtjev`);
+    await page.getByRole("radio", { name: /Povrat/ }).check();
+
+    // Reason chosen first, then the item: the form explains and sends nothing.
+    const reason = page.getByLabel("Razlog zahtjeva");
+    await reason.selectOption("WRONG_SIZE");
+    await page.getByRole("checkbox", { name: /E2E čarape/ }).check();
+    await expect(reason.locator("option[value=NOT_SUITABLE]")).toBeDisabled();
+    await expect(reason.locator("option[value=WRONG_ITEM]")).toBeEnabled();
+    await page.getByRole("button", { name: "Pošalji zahtjev" }).click();
+    await expect(page.getByText("možete prijaviti samo ako su oštećeni")).toBeVisible();
+    await expectNoOverflow(page);
+
+    await reason.selectOption("DAMAGED");
+    await page.getByRole("button", { name: "Pošalji zahtjev" }).click();
+    await expect(page).toHaveURL(/\/moj-nalog\/zahtjevi\/[^/]+\?novo=1$/);
+    await expect(page.getByText("Oštećeno").filter({ visible: true })).toBeVisible();
   });
 
   test("another customer's order is not found", async ({ page }) => {

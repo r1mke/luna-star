@@ -38,7 +38,10 @@ export function coveredQuantity(
 export type RequestAvailability =
   { ok: true; deadline: Date } | { ok: false; reason: EligibilityFailure; deadline: Date | null };
 
-/** Whether at least one unit of the order can be requested right now. */
+/**
+ * Whether at least one unit of the order can be requested right now. The
+ * reason is chosen later, so this assumes one that every category allows.
+ */
 export function requestAvailability({
   orderStatus,
   deliveredAt,
@@ -62,10 +65,10 @@ export function requestAvailability({
       windowDays,
       items,
       requested: [{ orderItemId: item.orderItemId, quantity: 1 }],
+      reason: "DAMAGED",
     });
     if (result.ok) return { ok: true, deadline: deadline! };
-    // "Already requested" explains more than "category not exchangeable".
-    if (reason !== "QUANTITY_EXCEEDED") reason = result.reason;
+    reason = result.reason;
   }
   return { ok: false, reason, deadline };
 }

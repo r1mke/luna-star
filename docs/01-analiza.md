@@ -165,7 +165,7 @@ Sve vrijednosti ispod se mijenjaju u adminu (Postavke / Stranice), bez programer
 **Zamjena** (tipična pravila BiH webshopova)
 - Rok: **14 dana** od prijema pošiljke.
 - Artikal mora biti nenošen, neopran, s originalnim etiketama i u originalnom pakovanju.
-- Ne mijenjaju se: donji veš, kupaći kostimi i čarape (higijenski razlozi).
+- Ne mijenjaju se: donji veš, kupaći kostimi i čarape (higijenski razlozi), osim uz razlog „Oštećeno” ili „Pogrešan artikal”.
 - Trošak dostave kod zamjene zbog veličine ili želje kupca snosi kupac; kod greške butika (pogrešan ili oštećen artikal) trošak snosi butik.
 - Sniženi artikli mogu se mijenjati za drugu veličinu istog artikla.
 - Napomena: Zakon o zaštiti potrošača u BiH kod prodaje na daljinu daje pravo i na odustanak od kupovine u roku od 14 dana. Konačan tekst treba provjeriti s klijentom ili pravnikom prije lansiranja.

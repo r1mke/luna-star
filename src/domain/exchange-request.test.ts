@@ -56,24 +56,31 @@ describe("requestAvailability", () => {
 
   it("one requestable item is enough", () => {
     const items = [
-      item({ orderItemId: "x", categoryExchangeable: false }),
       item({ orderItemId: "y", alreadyRequestedQuantity: 1 }),
       item({ orderItemId: "z" }),
     ];
     expect(requestAvailability({ ...base, items }).ok).toBe(true);
   });
 
+  it("a hygiene item is requestable (damaged or wrongly sent)", () => {
+    const items = [item({ categoryExchangeable: false })];
+    expect(requestAvailability({ ...base, items }).ok).toBe(true);
+  });
+
   it.each([
     ["NOT_DELIVERED", { orderStatus: "SHIPPED" as const, deliveredAt: null }],
     ["WINDOW_EXPIRED", { now: new Date(deliveredAt.getTime() + 14 * MS_PER_DAY) }],
-    ["NOT_EXCHANGEABLE", { items: [item({ categoryExchangeable: false })] }],
     ["QUANTITY_EXCEEDED", { items: [item({ alreadyRequestedQuantity: 1 })] }],
     [
       "QUANTITY_EXCEEDED",
       {
         items: [
           item({ alreadyRequestedQuantity: 1 }),
-          item({ orderItemId: "b", categoryExchangeable: false }),
+          item({
+            orderItemId: "b",
+            categoryExchangeable: false,
+            alreadyRequestedQuantity: 1,
+          }),
         ],
       },
     ],

@@ -188,7 +188,7 @@ describe.skipIf(!reachable)("createExchangeRequest", () => {
     expect((await create(exchangeInput(f), user.id)).status).toBe("OK");
   });
 
-  it("rejects undelivered orders and non-exchangeable categories", async () => {
+  it("rejects undelivered orders, and hygiene items unless damaged or wrongly sent", async () => {
     const user = await createUser("amra@example.com");
     const shipped = await deliveredOrder(user.id);
     await db.order.update({
@@ -202,8 +202,19 @@ describe.skipIf(!reachable)("createExchangeRequest", () => {
       where: { id: underwear.category.id },
       data: { exchangeable: false },
     });
-    expect((await create(exchangeInput(underwear), user.id)).status).toBe("NOT_ELIGIBLE");
+    for (const reason of ["WRONG_SIZE", "NOT_SUITABLE", "OTHER"] as const) {
+      expect((await create(exchangeInput(underwear, { reason }), user.id)).status).toBe(
+        "NOT_ELIGIBLE",
+      );
+    }
     expect(await db.exchangeRequest.count()).toBe(0);
+    expect((await create(exchangeInput(underwear, { reason: "DAMAGED" }), user.id)).status).toBe(
+      "OK",
+    );
+    const wrong = await deliveredOrder(user.id);
+    await db.category.update({ where: { id: wrong.category.id }, data: { exchangeable: false } });
+    const wrongItem = exchangeInput(wrong, { type: "RETURN", reason: "WRONG_ITEM" });
+    expect((await create(wrongItem, user.id)).status).toBe("OK");
   });
 
   it("the replacement must be another variant of the same product, in stock", async () => {

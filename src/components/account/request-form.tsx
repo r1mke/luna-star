@@ -6,8 +6,14 @@ import { useForm, useWatch, type FieldErrors, type Resolver } from "react-hook-f
 
 import { createExchangeRequestAction } from "@/app/(shop)/moj-nalog/zahtjevi/actions";
 import { Button, FieldError, Label, cn, fieldErrorId } from "@/components/ui";
+import { ELIGIBILITY_MESSAGES, isReasonAllowed } from "@/domain/exchange";
 import { ONE_SIZE_LABEL } from "@/domain/product-selection";
-import { EXCHANGE_REASONS, EXCHANGE_REASON_LABELS, type ExchangeType } from "@/domain/types";
+import {
+  EXCHANGE_REASONS,
+  EXCHANGE_REASON_LABELS,
+  type ExchangeReason,
+  type ExchangeType,
+} from "@/domain/types";
 import type { ReplacementOption, RequestFormItem } from "@/server/exchanges/customer-queries";
 import { LIMITS } from "@/shared/limits";
 import {
@@ -31,7 +37,7 @@ const variantLabel = (colorName: string, sizeLabel: string | null) =>
 
 /** An item can be picked when units are left and (for an exchange) something to swap it for. */
 const isSelectable = (item: RequestFormItem, type: ExchangeType) =>
-  item.exchangeable && item.remaining > 0 && (type === "RETURN" || item.options.length > 0);
+  item.remaining > 0 && (type === "RETURN" || item.options.length > 0);
 
 const selectClasses =
   "min-h-11 w-full rounded-sm border border-line bg-white px-3 text-base text-navy focus-visible:border-navy";
@@ -69,12 +75,16 @@ export function RequestForm({
   const resolver: Resolver<FormValues, unknown, ExchangeRequestValues> = async (values) => {
     const { input, rows } = toInput(values);
     const parsed = exchangeRequestSchema.safeParse(input);
-    if (parsed.success) return { values: parsed.data, errors: {} };
+    const reasonAllowed = rows.every((i) => isReasonAllowed(items[i]!.exchangeable, input.reason));
+    if (parsed.success && reasonAllowed) return { values: parsed.data, errors: {} };
 
     const errors: FieldErrors<FormValues> = {};
+    if (input.reason && !reasonAllowed) {
+      errors.reason = { type: "category", message: ELIGIBILITY_MESSAGES.NOT_EXCHANGEABLE };
+    }
     const lines: { newVariantId?: { type: string; message: string } }[] = [];
     let linesMessage: string | undefined;
-    for (const { path, message } of parsed.error.issues) {
+    for (const { path, message } of parsed.error?.issues ?? []) {
       const fieldError = { type: "schema", message };
       if (path[0] === "reason") errors.reason ??= fieldError;
       else if (path[0] === "note") errors.note ??= fieldError;
@@ -104,6 +114,15 @@ export function RequestForm({
   });
   const type = useWatch({ control, name: "type" });
   const lines = useWatch({ control, name: "lines" });
+
+  /** A hygiene item is picked: only the shop's mistakes are valid reasons. */
+  const reasonDisabled = (reason: ExchangeReason) =>
+    items.some(
+      (item, i) =>
+        isSelectable(item, type) &&
+        lines[i]!.selected &&
+        !isReasonAllowed(item.exchangeable, reason),
+    );
 
   const onSubmit = async (values: ExchangeRequestValues) => {
     setError(null);
@@ -187,8 +206,14 @@ export function RequestForm({
                     <span className="block text-sm text-muted">
                       {variantLabel(item.colorName, item.sizeLabel)}
                     </span>
-                    {!selectable && (
+                    {!selectable ? (
                       <span className="mt-1 block text-sm">{unavailableReason(item)}</span>
+                    ) : (
+                      !item.exchangeable && (
+                        <span className="mt-1 block text-sm text-muted">
+                          Iz higijenskih razloga samo ako je oštećen ili pogrešno poslan.
+                        </span>
+                      )
                     )}
                   </span>
                 </label>
@@ -266,7 +291,7 @@ export function RequestForm({
           >
             <option value="">Odaberite…</option>
             {EXCHANGE_REASONS.map((r) => (
-              <option key={r} value={r}>
+              <option key={r} value={r} disabled={reasonDisabled(r)}>
                 {EXCHANGE_REASON_LABELS[r]}
               </option>
             ))}
@@ -304,9 +329,6 @@ export function RequestForm({
 }
 
 function unavailableReason(item: RequestFormItem): string {
-  if (!item.exchangeable) {
-    return "Iz higijenskih razloga ne može se zamijeniti ni vratiti. Ako je oštećen ili pogrešan, nazovite nas.";
-  }
   if (item.remaining === 0) return "Za ovaj artikal već postoji zahtjev ili je vraćen.";
   return "Trenutno nema druge veličine ni boje na stanju. Možete zatražiti povrat.";
 }

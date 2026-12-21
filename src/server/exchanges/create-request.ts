@@ -89,6 +89,7 @@ export async function createExchangeRequest(
           windowDays: exchangeWindowDays,
           items: order.items.map(toEligibilityItem),
           requested: data.items,
+          reason: data.reason,
         });
         if (!eligibility.ok) {
           return { status: "NOT_ELIGIBLE", message: ELIGIBILITY_MESSAGES[eligibility.reason] };

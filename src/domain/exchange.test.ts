@@ -8,11 +8,18 @@ import {
   ELIGIBILITY_MESSAGES,
   type EligibilityItem,
   exchangeDeadline,
+  isReasonAllowed,
   nextExchangeStatuses,
   refundAmount,
   validateDecision,
 } from "./exchange";
-import { EXCHANGE_STATUSES, EXCHANGE_TYPES, type ExchangeStatus, type ExchangeType } from "./types";
+import {
+  EXCHANGE_REASONS,
+  EXCHANGE_STATUSES,
+  EXCHANGE_TYPES,
+  type ExchangeStatus,
+  type ExchangeType,
+} from "./types";
 
 function codeOf(fn: () => unknown): string | undefined {
   try {
@@ -106,6 +113,7 @@ describe("checkEligibility", () => {
     now: new Date("2026-12-05T10:00:00Z"),
     items,
     requested: [{ orderItemId: "i1", quantity: 1 }],
+    reason: "WRONG_SIZE" as const,
   };
 
   it("ok within the window", () => {
@@ -188,6 +196,29 @@ describe("checkEligibility", () => {
         ],
       }),
     ).toEqual({ ok: false, reason: "NOT_EXCHANGEABLE" });
+  });
+
+  it.each(EXCHANGE_REASONS)("hygiene item with reason %s", (reason) => {
+    const allowed = reason === "DAMAGED" || reason === "WRONG_ITEM";
+    expect(isReasonAllowed(false, reason)).toBe(allowed);
+    expect(isReasonAllowed(true, reason)).toBe(true);
+    expect(
+      checkEligibility({ ...base, reason, requested: [{ orderItemId: "i3", quantity: 1 }] }),
+    ).toEqual(allowed ? { ok: true } : { ok: false, reason: "NOT_EXCHANGEABLE" });
+  });
+
+  it("a fault does not lift the window or the quantity limit for hygiene items", () => {
+    const damaged = { ...base, reason: "DAMAGED" as const };
+    expect(
+      checkEligibility({ ...damaged, requested: [{ orderItemId: "i3", quantity: 2 }] }),
+    ).toEqual({ ok: false, reason: "QUANTITY_EXCEEDED" });
+    expect(
+      checkEligibility({
+        ...damaged,
+        now: new Date("2026-12-15T10:00:00Z"),
+        requested: [{ orderItemId: "i3", quantity: 1 }],
+      }),
+    ).toEqual({ ok: false, reason: "WINDOW_EXPIRED" });
   });
 
   it("throws for items that are not part of the order and invalid quantities", () => {
