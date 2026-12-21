@@ -55,8 +55,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </ButtonLink>
       </PageHeader>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1">
+      {/* Phone: next step and customer, then items, then note and history. */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]">
+        <div className="order-2 flex min-w-0 flex-col gap-6 lg:order-1 lg:row-span-2">
           <ItemsPanel order={order} />
           {delivered && (
             <Panel title="Evidentiraj povrat">
@@ -101,6 +102,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               currentOrderId={order.id}
             />
           </Panel>
+        </div>
+        <div className="order-3 flex min-w-0 flex-col gap-6">
           <Panel title="Interna bilješka">
             <OrderNoteForm orderId={order.id} note={order.internalNote} />
           </Panel>
@@ -123,7 +126,7 @@ function ItemsPanel({ order }: { order: OrderDetail }) {
       )}
       <DataTable
         label="Artikli narudžbe"
-        head={["Artikal", "Šifra", { right: "Cijena" }, { right: "Kom." }, { right: "Iznos" }]}
+        head={["Artikal", { right: "Kom." }, { right: "Cijena" }, { right: "Iznos" }, "Šifra"]}
       >
         {order.items.map((item) => (
           <Row key={item.id}>
@@ -138,7 +141,7 @@ function ItemsPanel({ order }: { order: OrderDetail }) {
                 </Pill>
               )}
             </Cell>
-            <Cell nowrap>{item.sku}</Cell>
+            <Cell right>{item.quantity}</Cell>
             <Cell right>
               {formatKM(item.finalUnitPrice)}
               {item.finalUnitPrice < item.unitPrice && (
@@ -148,8 +151,8 @@ function ItemsPanel({ order }: { order: OrderDetail }) {
                 </>
               )}
             </Cell>
-            <Cell right>{item.quantity}</Cell>
             <Cell right>{formatKM(item.finalUnitPrice * item.quantity)}</Cell>
+            <Cell nowrap>{item.sku}</Cell>
           </Row>
         ))}
       </DataTable>

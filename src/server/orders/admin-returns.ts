@@ -1,12 +1,13 @@
 import "server-only";
 
 import {
+  coveredUnits,
   isShippingRefunded,
   orderStatusAfterReturn,
   planReturn,
   returnableQuantity,
 } from "@/domain/order-admin";
-import type { OrderStatus } from "@/domain/types";
+import type { ExchangeStatus, ExchangeType, OrderStatus } from "@/domain/types";
 import { notifySafely, onOrderStatusChanged } from "@/server/notifications";
 import { releaseStock, type Tx } from "@/server/stock";
 import type { RecordReturn } from "@/shared/schemas/admin-orders";
@@ -14,12 +15,18 @@ import type { RecordReturn } from "@/shared/schemas/admin-orders";
 import { AdminAbort, adminTransaction, type AdminResult } from "./admin-result";
 
 /**
- * Loads an order for a return and locks its row, so returns, refunds and
- * status changes of one order run one after another. NO KEY UPDATE does not
- * block inserts that only reference the order (history, stock ledger).
+ * Row lock on the order, always the FIRST lock of a transaction that touches
+ * returned quantities or requests: order → request → stock. The customer's
+ * create-request.ts takes the same lock, so a new request, a recorded return
+ * and a refund of one order run one after another and never deadlock.
  */
+export async function lockOrder(tx: Tx, orderId: string): Promise<void> {
+  await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId} FOR UPDATE`;
+}
+
+/** Locks the order and loads what returns and refunds need. */
 export async function lockOrderForReturn(tx: Tx, orderId: string) {
-  await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${orderId} FOR NO KEY UPDATE`;
+  await lockOrder(tx, orderId);
   const order = await tx.order.findUnique({
     where: { id: orderId },
     select: {
@@ -40,6 +47,8 @@ export async function lockOrderForReturn(tx: Tx, orderId: string) {
       exchangeRequests: {
         where: { status: { not: "REJECTED" } },
         select: {
+          type: true,
+          status: true,
           refundAmount: true,
           items: {
             select: {
@@ -58,18 +67,33 @@ export async function lockOrderForReturn(tx: Tx, orderId: string) {
 
 export type LockedOrder = Awaited<ReturnType<typeof lockOrderForReturn>>;
 
-/** Units of each order item in non-rejected exchange/return requests. */
-export function coveredQuantities(
-  requests: readonly { items: readonly { orderItemId: string; quantity: number }[] }[],
-): Map<string, number> {
-  const covered = new Map<string, number>();
-  for (const { orderItemId, quantity } of requests.flatMap((r) => r.items)) {
-    covered.set(orderItemId, (covered.get(orderItemId) ?? 0) + quantity);
-  }
-  return covered;
+type RequestUnits = {
+  type: ExchangeType;
+  status: ExchangeStatus;
+  items: readonly { orderItemId: string; quantity: number }[];
+};
+
+/** Units of one order item that are returned or in a request (domain: coveredUnits). */
+export function itemCoverage(
+  item: { id: string; returnedQuantity: number },
+  requests: readonly RequestUnits[],
+): number {
+  return coveredUnits(
+    requests.flatMap(({ type, status, items }) =>
+      items
+        .filter((i) => i.orderItemId === item.id)
+        .map(({ quantity }) => ({ type, status, quantity })),
+    ),
+    item.returnedQuantity,
+  );
 }
 
-export const wasShippingRefunded = (order: Pick<LockedOrder, "exchangeRequests">): boolean =>
+export const wasShippingRefunded = (order: {
+  exchangeRequests: readonly {
+    refundAmount: number | null;
+    items: readonly { quantity: number; orderItem: { finalUnitPrice: number } }[];
+  }[];
+}): boolean =>
   isShippingRefunded(
     order.exchangeRequests.map((r) => ({
       refundAmount: r.refundAmount,
@@ -129,10 +153,9 @@ export async function recordReturn(
 
   const result = await adminTransaction("recordReturn", async (tx) => {
     const order = await lockOrderForReturn(tx, orderId);
-    const covered = coveredQuantities(order.exchangeRequests);
     const items = order.items.map((item) => ({
       ...item,
-      coveredQuantity: covered.get(item.id) ?? 0,
+      coveredQuantity: itemCoverage(item, order.exchangeRequests),
     }));
     // The form was filled in for another state (double submit, other staff member).
     for (const line of input.items) {

@@ -106,11 +106,11 @@ export function OrderStatusForm({
                   <TextArea
                     id={`reason-${to}`}
                     name="reason"
-                    label={to === "CANCELLED" ? "Razlog otkazivanja" : "Napomena"}
+                    label={to === "CANCELLED" ? "Razlog otkazivanja" : "Interna napomena"}
                     hint={
                       to === "CANCELLED"
                         ? "Razlog dobija i kupac. Artikli se vraćaju na zalihu."
-                        : "Artikli se vraćaju na zalihu, a kupac dobija oznaku."
+                        : "Vidi je samo osoblje. Artikli se vraćaju na zalihu, a kupac dobija oznaku."
                     }
                     required={to === "CANCELLED"}
                     maxLength={LIMITS.NOTE_MAX}

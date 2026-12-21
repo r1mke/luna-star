@@ -19,6 +19,7 @@ import {
 } from "@/server/orders/admin-result";
 import {
   applyReturnToOrder,
+  lockOrder,
   lockOrderForReturn,
   wasShippingRefunded,
 } from "@/server/orders/admin-returns";
@@ -35,12 +36,13 @@ import type {
 /**
  * Processing of customers' exchange and return requests by staff.
  *
- * Every step is a conditional update (`WHERE id AND status = from`) as the
- * first statement of its transaction: of two concurrent steps one wins and
- * the other gets STALE, so stock is never moved twice.
+ * Every step locks the order, then moves the request with a conditional update
+ * (`WHERE id AND status = from`), then touches stock: of two concurrent steps
+ * one wins and the other gets STALE, so stock is never moved twice. The lock
+ * order (order → request → stock) is shared with create-request.ts.
  *
  * What each type does to the order:
- * - RETURN: receiving the goods raises `returnedQuantity` and moves the order
+ * - RETURN: receiving the goods (not approval or refund) raises `returnedQuantity` and moves the order
  *   to PARTIALLY_RETURNED / RETURNED; money is refunded in the next step.
  * - EXCHANGE: the order keeps its status and `returnedQuantity`. The customer
  *   still owns (and has paid for) goods of the same value, so an exchange must
@@ -80,15 +82,20 @@ async function transition(
     note?: string;
   },
 ) {
+  const target = await tx.exchangeRequest.findUnique({
+    where: { id: requestId },
+    select: { orderId: true },
+  });
+  if (!target) throw new AdminAbort("NOT_FOUND");
+  await lockOrder(tx, target.orderId);
   const { count } = await tx.exchangeRequest.updateMany({
     where: { id: requestId, status: from },
     data: { ...data, status: to },
   });
-  const request = await tx.exchangeRequest.findUnique({
+  const request = await tx.exchangeRequest.findUniqueOrThrow({
     where: { id: requestId },
     select: { id: true, type: true, orderId: true, items: { select: itemSelect } },
   });
-  if (!request) throw new AdminAbort("NOT_FOUND");
   if (count === 0) throw new AdminAbort("STALE");
   // The type never changes, so checking it after the guarded update is safe.
   assertExchangeTransition(request.type, from, to);
@@ -244,7 +251,7 @@ export async function refundReturn(
       to: "REFUNDED",
       actor,
     });
-    // The lock keeps two refunds of one order from both including shipping.
+    // The order lock keeps two refunds of one order from both including shipping.
     const order = await lockOrderForReturn(tx, request.orderId);
     const refundAmount = refundFor({
       items: request.items.map((item) => ({

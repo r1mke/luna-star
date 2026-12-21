@@ -6,7 +6,7 @@ import { DomainError } from "./errors";
 import { refundAmount } from "./exchange";
 import { assertQuantity } from "./money";
 import { assertTransition, nextStatuses, returnStatusAfter } from "./order-status";
-import type { OrderStatus, ReturnCondition } from "./types";
+import type { ExchangeStatus, ExchangeType, OrderStatus, ReturnCondition } from "./types";
 
 /** Statuses that only follow from recorded returns, never from a button. */
 const RETURN_STATUSES: readonly OrderStatus[] = ["PARTIALLY_RETURNED", "RETURNED"];
@@ -43,19 +43,38 @@ export interface ReturnableItem {
   id: string;
   quantity: number;
   returnedQuantity: number;
-  /** Units in every non-rejected exchange/return request, open or finished. */
+  /** Units already returned or part of a request, see `coveredUnits`. */
   coveredQuantity: number;
   finalUnitPrice: number;
 }
 
 /**
- * Units a new return can still take: not returned yet and not part of any
- * other (non-rejected) exchange or return request.
+ * Units of an order line that cannot be returned (again). The same rule as the
+ * customer portal's `coveredQuantity` (exchange-request.ts): rejected requests
+ * free their units; exchanged units stay covered by the request because an
+ * exchange never changes `returnedQuantity`; a RETURN raises it on receipt, so
+ * received returns and `returnedQuantity` overlap and only the larger counts.
  */
-export function returnableQuantity(
-  item: Pick<ReturnableItem, "quantity" | "returnedQuantity" | "coveredQuantity">,
+export function coveredUnits(
+  requests: readonly { type: ExchangeType; status: ExchangeStatus; quantity: number }[],
+  returnedQuantity: number,
 ): number {
-  return Math.max(0, item.quantity - Math.max(item.returnedQuantity, item.coveredQuantity));
+  let open = 0;
+  let receivedReturns = 0;
+  for (const { type, status, quantity } of requests) {
+    if (status === "REJECTED") continue;
+    const waiting = status === "PENDING" || status === "APPROVED";
+    if (type === "RETURN" && !waiting) receivedReturns += quantity;
+    else open += quantity;
+  }
+  return open + Math.max(receivedReturns, returnedQuantity);
+}
+
+/** Units a new return can still take. */
+export function returnableQuantity(
+  item: Pick<ReturnableItem, "quantity" | "coveredQuantity">,
+): number {
+  return Math.max(0, item.quantity - item.coveredQuantity);
 }
 
 type PricedQuantity = { finalUnitPrice: number; quantity: number };

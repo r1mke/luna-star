@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   canMarkCodCollected,
   canRecordReturn,
+  coveredUnits,
   isShippingRefunded,
   manualNextStatuses,
   orderStatusAfterReturn,
@@ -11,7 +12,7 @@ import {
   returnableQuantity,
   type ReturnableItem,
 } from "./order-admin";
-import { ORDER_STATUSES } from "./types";
+import { ORDER_STATUSES, type ExchangeStatus } from "./types";
 
 const item = (over: Partial<ReturnableItem> = {}): ReturnableItem => ({
   id: "a",
@@ -59,11 +60,31 @@ describe("cash on delivery and returns by status", () => {
 });
 
 describe("returnableQuantity", () => {
-  it("excludes returned units and units in other requests without counting them twice", () => {
+  it("is what is not covered, never negative", () => {
     expect(returnableQuantity(item())).toBe(3);
-    expect(returnableQuantity(item({ returnedQuantity: 1, coveredQuantity: 1 }))).toBe(2);
-    expect(returnableQuantity(item({ returnedQuantity: 1, coveredQuantity: 2 }))).toBe(1);
+    expect(returnableQuantity(item({ coveredQuantity: 2 }))).toBe(1);
     expect(returnableQuantity(item({ coveredQuantity: 5 }))).toBe(0);
+  });
+});
+
+describe("coveredUnits (same rule as the customer portal)", () => {
+  const one = (type: "EXCHANGE" | "RETURN", status: ExchangeStatus) => ({
+    type,
+    status,
+    quantity: 1,
+  });
+
+  it("counts open requests and exchanges of any stage on top of returned units", () => {
+    expect(coveredUnits([], 2)).toBe(2);
+    expect(coveredUnits([one("RETURN", "PENDING")], 1)).toBe(2);
+    expect(coveredUnits([one("RETURN", "APPROVED")], 1)).toBe(2);
+    expect(coveredUnits([one("EXCHANGE", "COMPLETED")], 1)).toBe(2);
+  });
+
+  it("does not count received returns twice and frees rejected units", () => {
+    expect(coveredUnits([one("RETURN", "ITEM_RECEIVED")], 1)).toBe(1);
+    expect(coveredUnits([one("RETURN", "COMPLETED"), one("RETURN", "PENDING")], 1)).toBe(2);
+    expect(coveredUnits([one("EXCHANGE", "REJECTED")], 0)).toBe(0);
   });
 });
 

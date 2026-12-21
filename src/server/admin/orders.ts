@@ -5,7 +5,7 @@ import { sarajevoDayStart, addDays } from "@/domain/day-range";
 import { returnableQuantity } from "@/domain/order-admin";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
-import { coveredQuantities, wasShippingRefunded } from "@/server/orders/admin-returns";
+import { itemCoverage, wasShippingRefunded } from "@/server/orders/admin-returns";
 import { ADMIN_PAGE_SIZE } from "@/shared/schemas/admin-common";
 import type { OrderListQuery } from "@/shared/schemas/admin-orders";
 
@@ -139,14 +139,13 @@ export async function getOrderDetail(orderId: string) {
   if (!order) return null;
 
   const active = order.exchangeRequests.filter((r) => r.status !== "REJECTED");
-  const covered = coveredQuantities(active);
   return {
     ...order,
     items: order.items.map((item) => ({
       ...item,
       returnable: returnableQuantity({
         ...item,
-        coveredQuantity: covered.get(item.id) ?? 0,
+        coveredQuantity: itemCoverage(item, active),
       }),
     })),
     shippingRefunded: wasShippingRefunded({ exchangeRequests: active }),

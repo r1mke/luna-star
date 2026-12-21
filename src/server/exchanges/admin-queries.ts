@@ -101,7 +101,14 @@ export async function getExchangeDetail(requestId: string) {
       ? db.variant.findMany({
           where: { productId: { in: request.items.map((i) => i.orderItem.productId) } },
           orderBy: [{ color: { position: "asc" } }, { size: { position: "asc" } }],
-          select: { id: true, productId: true, stock: true, ...variantLabel },
+          select: {
+            id: true,
+            productId: true,
+            stock: true,
+            priceOverride: true,
+            product: { select: { basePrice: true } },
+            ...variantLabel,
+          },
         })
       : [],
   ]);

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveConditions, resolveReplacements } from "./exchange-admin";
+import {
+  replacementPriceDifference,
+  resolveConditions,
+  resolveReplacements,
+} from "./exchange-admin";
 
 const code = (value: string) => expect.objectContaining({ code: value });
 
@@ -29,6 +33,14 @@ describe("resolveReplacements", () => {
     expect(() => resolveReplacements([{ ...items[0]!, newVariantId: null }], [], products)).toThrow(
       code("REPLACEMENT_MISSING"),
     );
+  });
+});
+
+describe("replacementPriceDifference", () => {
+  it("is the signed difference for all pieces", () => {
+    expect(replacementPriceDifference({ unitPrice: 3000, quantity: 2 }, 3500)).toBe(1000);
+    expect(replacementPriceDifference({ unitPrice: 3000, quantity: 1 }, 2500)).toBe(-500);
+    expect(replacementPriceDifference({ unitPrice: 3000, quantity: 1 }, 3000)).toBe(0);
   });
 });
 

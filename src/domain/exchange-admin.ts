@@ -12,7 +12,7 @@ export interface RequestedReplacement {
 /**
  * Replacement variant for every item of an approved exchange. Staff may pick
  * another size or color when the requested one is gone, but only of the same
- * product: refunds and reports rely on an exchange being value-neutral.
+ * product. The variant's price may differ (see replacementPriceDifference).
  * DomainError codes: UNKNOWN_ITEM, REPLACEMENT_MISSING, WRONG_PRODUCT.
  */
 export function resolveReplacements(
@@ -34,6 +34,18 @@ export function resolveReplacements(
     }
     return { itemId: item.itemId, variantId, quantity: item.quantity };
   });
+}
+
+/**
+ * How much more (positive) or less (negative) the replacement costs than the
+ * regular price the customer ordered at. Information for staff only: the
+ * system neither charges nor refunds the difference.
+ */
+export function replacementPriceDifference(
+  ordered: { unitPrice: number; quantity: number },
+  replacementPrice: number,
+): number {
+  return (replacementPrice - ordered.unitPrice) * ordered.quantity;
 }
 
 /** A condition for every item, exactly once. DomainError `CONDITION_MISSING` / `UNKNOWN_ITEM`. */

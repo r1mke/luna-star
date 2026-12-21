@@ -166,7 +166,11 @@ describe.skipIf(!reachable)("admin orders", () => {
     const first = await createOrder(db, { status: "SHIPPED", lines, userId: customer.id });
     const second = await createOrder(db, { status: "SHIPPED", lines, userId: customer.id });
 
-    await change({ orderId: first.id, from: "SHIPPED", to: "REFUSED" });
+    await change({ orderId: first.id, from: "SHIPPED", to: "REFUSED", reason: "Interno" });
+    // Staff notes on a refusal are never handed to customer notifications.
+    expect(onOrderStatusChanged).toHaveBeenLastCalledWith(
+      expect.objectContaining({ to: "REFUSED", note: null }),
+    );
     await change({ orderId: second.id, from: "SHIPPED", to: "REFUSED" });
 
     expect(await stockOf(db, variantM.id)).toBe(2);
@@ -272,6 +276,34 @@ describe.skipIf(!reachable)("admin orders", () => {
       const results = await Promise.all([1, 2, 3].map(() => returns.recordReturn(same, actor)));
       expect(results.filter((r) => r.ok)).toHaveLength(1);
       expect(await stockOf(db, variantM.id)).toBe(1);
+      expect(await db.exchangeRequest.count()).toBe(1);
+    });
+
+    it("waits for a customer request being created and then sees its units", async () => {
+      const { order, variantL, itemL } = await deliveredOrder();
+      const line = {
+        orderItemId: itemL.id,
+        quantity: 1,
+        condition: "RESTOCK" as const,
+        seenReturnable: 1,
+      };
+      let pendingReturn: ReturnType<typeof returns.recordReturn> | undefined;
+      // Same lock as create-request.ts: order FOR UPDATE, then insert.
+      await db.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT "id" FROM "Order" WHERE "id" = ${order.id} FOR UPDATE`;
+        pendingReturn = returns.recordReturn(input(order.id, [line]), actor);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        await tx.exchangeRequest.create({
+          data: {
+            orderId: order.id,
+            type: "EXCHANGE",
+            reason: "WRONG_SIZE",
+            items: { create: [{ orderItemId: itemL.id, quantity: 1, newVariantId: variantL.id }] },
+          },
+        });
+      });
+      expect(await pendingReturn).toMatchObject({ ok: false, code: "STALE" });
+      expect(await stockOf(db, variantL.id)).toBe(0);
       expect(await db.exchangeRequest.count()).toBe(1);
     });
 

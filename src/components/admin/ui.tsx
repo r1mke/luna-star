@@ -235,7 +235,7 @@ export function RowLink({ href, children }: { href: string; children: ReactNode 
 
 export function Facts({ items }: { items: readonly (readonly [string, ReactNode] | null)[] }) {
   return (
-    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 text-sm">
       {items.map(
         (item) =>
           item && (

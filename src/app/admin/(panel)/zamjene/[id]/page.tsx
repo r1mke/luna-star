@@ -61,6 +61,7 @@ export default async function ExchangePage({ params }: { params: Promise<{ id: s
                 id: item.id,
                 label: `${item.orderItem.productName} (${variantText(item.orderItem.colorName, item.orderItem.sizeLabel)})`,
                 quantity: item.quantity,
+                unitPrice: item.orderItem.unitPrice,
                 newVariantId: item.newVariantId,
                 options: variants
                   .filter((v) => v.productId === item.orderItem.productId)
@@ -68,6 +69,7 @@ export default async function ExchangePage({ params }: { params: Promise<{ id: s
                     id: v.id,
                     label: variantText(v.color.name, v.size.label),
                     stock: v.stock,
+                    price: v.priceOverride ?? v.product.basePrice,
                   })),
               }))}
               refund={refundAmount(

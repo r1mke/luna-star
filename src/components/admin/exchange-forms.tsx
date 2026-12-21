@@ -1,9 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { processExchangeAction, saveExchangeNoteAction } from "@/app/admin/(panel)/zamjene/actions";
 import { Button } from "@/components/ui";
+import { replacementPriceDifference } from "@/domain/exchange-admin";
 import { RETURN_CONDITION_LABELS, type ExchangeStatus, type ExchangeType } from "@/domain/types";
 import { formatKM } from "@/shared/format";
 import { LIMITS } from "@/shared/limits";
@@ -19,12 +20,53 @@ export type ProcessItem = {
   /** "Majica (Crna, M)" */
   label: string;
   quantity: number;
+  /** Regular unit price in the order. */
+  unitPrice: number;
   newVariantId: string | null;
   /** Variants of the same product staff can send instead (pending exchanges only). */
-  options: { id: string; label: string; stock: number }[];
+  options: { id: string; label: string; stock: number; price: number }[];
 };
 
 const unknownStep = { success: false as const, error: new z.ZodError([]) };
+
+/** Which replacement to send, with a notice when its price differs from the ordered one. */
+function ReplacementField({ item }: { item: ProcessItem }) {
+  const [variantId, setVariantId] = useState(item.newVariantId ?? "");
+  const chosen = item.options.find((option) => option.id === variantId);
+  const difference = chosen ? replacementPriceDifference(item, chosen.price) : 0;
+  return (
+    <div>
+      <SelectField
+        id={`zamjena-${item.id}`}
+        name={`zamjena:${item.id}`}
+        label={`Šaljemo umjesto: ${item.label}, ${item.quantity} kom.`}
+        value={variantId}
+        onChange={(event) => setVariantId(event.target.value)}
+        required
+      >
+        {item.options.map((option) => (
+          <option
+            key={option.id}
+            value={option.id}
+            disabled={option.stock < item.quantity && option.id !== item.newVariantId}
+          >
+            {option.label} (na stanju {option.stock})
+          </option>
+        ))}
+      </SelectField>
+      <div aria-live="polite">
+        {chosen && difference !== 0 && (
+          <p className="mt-2 border-l-4 border-sale bg-[#FBEFEE] px-3 py-2 text-sm text-sale">
+            <strong>Razlika u cijeni:</strong> zamjena je {difference > 0 ? "skuplja" : "jeftinija"}{" "}
+            za {formatKM(Math.abs(difference))} (redovna cijena {formatKM(chosen.price)} umjesto{" "}
+            {formatKM(item.unitPrice)} po komadu). Razlika se ne obračunava automatski: dogovorite
+            je s kupcem prije odobrenja.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /** The one next step of a request: decide → receive → ship or refund → complete. */
 export function ExchangeProcessForm({
@@ -66,26 +108,7 @@ export function ExchangeProcessForm({
           "decision",
           <>
             {type === "EXCHANGE" &&
-              items.map((item) => (
-                <SelectField
-                  key={item.id}
-                  id={`zamjena-${item.id}`}
-                  name={`zamjena:${item.id}`}
-                  label={`Šaljemo umjesto: ${item.label}, ${item.quantity} kom.`}
-                  defaultValue={item.newVariantId ?? ""}
-                  required
-                >
-                  {item.options.map((option) => (
-                    <option
-                      key={option.id}
-                      value={option.id}
-                      disabled={option.stock < item.quantity && option.id !== item.newVariantId}
-                    >
-                      {option.label} (na stanju {option.stock})
-                    </option>
-                  ))}
-                </SelectField>
-              ))}
+              items.map((item) => <ReplacementField key={item.id} item={item} />)}
             <TextArea
               id="message"
               name="message"

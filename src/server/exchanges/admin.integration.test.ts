@@ -204,6 +204,10 @@ describe.skipIf(!reachable)("admin exchanges", () => {
     const f = await pending("RETURN", { quantity: 2 });
     const requestId = f.request.id;
     await approve(requestId);
+    // Approval alone changes neither the order nor its returned units.
+    expect(
+      await db.order.findUniqueOrThrow({ where: { id: f.order.id }, include: { items: true } }),
+    ).toMatchObject({ status: "DELIVERED", items: [{ returnedQuantity: 0 }] });
     const receive = () =>
       admin.receiveExchangeItems(
         { requestId, items: [{ itemId: f.itemId, condition: "RESTOCK" }] },
@@ -234,6 +238,61 @@ describe.skipIf(!reachable)("admin exchanges", () => {
       refundMethod: "BANK_TRANSFER",
       refundedAt: expect.any(Date),
     });
+  });
+
+  it("a direct return cannot take a unit that was exchanged or is waiting for approval", async () => {
+    const { recordReturn } = await import("../orders/admin-returns");
+    const f = await pending("EXCHANGE", { stockL: 1 });
+    const direct = () =>
+      recordReturn(
+        {
+          orderId: f.order.id,
+          items: [
+            {
+              orderItemId: f.order.items[0]!.id,
+              quantity: 1,
+              condition: "RESTOCK",
+              seenReturnable: 0,
+            },
+          ],
+          reason: "OTHER",
+          refundMethod: "CASH_IN_STORE",
+          includeShipping: false,
+          internalNote: null,
+        },
+        actor,
+      );
+    expect(await direct()).toMatchObject({ code: "QUANTITY_EXCEEDED" });
+    await approve(f.request.id);
+    expect(await direct()).toMatchObject({ code: "QUANTITY_EXCEEDED" });
+    await admin.receiveExchangeItems(
+      { requestId: f.request.id, items: [{ itemId: f.itemId, condition: "RESTOCK" }] },
+      actor,
+    );
+    expect(await direct()).toMatchObject({ code: "QUANTITY_EXCEEDED" });
+  });
+
+  it("concurrent steps on several requests of one order finish without deadlock", async () => {
+    const f = await pending("EXCHANGE", { stockL: 20 });
+    const ids = [f.request.id];
+    for (let i = 0; i < 5; i++) {
+      const more = await db.exchangeRequest.create({
+        data: {
+          orderId: f.order.id,
+          type: "EXCHANGE",
+          reason: "OTHER",
+          items: {
+            create: [
+              { orderItemId: f.order.items[0]!.id, quantity: 1, newVariantId: f.variantL.id },
+            ],
+          },
+        },
+      });
+      ids.push(more.id);
+    }
+    const results = await Promise.all(ids.map((id) => approve(id)));
+    expect(results.every((r) => r.ok)).toBe(true);
+    expect(await stockOf(db, f.variantL.id)).toBe(14);
   });
 
   it("write-off leaves stock alone and every item needs a condition", async () => {

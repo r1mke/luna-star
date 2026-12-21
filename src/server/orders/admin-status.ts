@@ -78,11 +78,15 @@ export async function changeOrderStatus(
     };
   });
 
-  if (result.ok) await notifySafely(() => onOrderStatusChanged({ orderId, from, to, note }));
+  if (result.ok) {
+    // Only the cancellation reason is meant for the customer; other notes stay internal.
+    const customerNote = to === "CANCELLED" ? change.reason : null;
+    await notifySafely(() => onOrderStatusChanged({ orderId, from, to, note: customerNote }));
+  }
   return result;
 }
 
-/** History note; the customer may see it in the e-mail about the change. */
+/** Internal history note. Customers see courier, tracking number and cancelledReason instead. */
 function statusNote({ to, reason, courierName, trackingNumber }: OrderStatusChange) {
   if (to === "SHIPPED") return `${courierName}, broj pošiljke ${trackingNumber}`;
   return to === "CANCELLED" || to === "REFUSED" ? reason : null;
