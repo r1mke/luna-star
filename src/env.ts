@@ -30,7 +30,9 @@ const serverSchema = z.object({
    * production (see `orderLookupSecret()`); optional here so `next build`
    * works without it.
    */
-  ORDER_LOOKUP_SECRET: optional(z.string().min(32, { error: "must be at least 32 characters" })),
+  ORDER_LOOKUP_SECRET: optional(
+    z.string().min(32, { error: "must be at least 32 characters" }).optional(),
+  ),
   /** Encrypts session cookies (Auth.js). Required at production runtime; see authSecret(). */
   AUTH_SECRET: optional(z.string().min(32, { error: "must be at least 32 characters" }).optional()),
   /** Resend API key. Unset: e-mails go to the console (dev) / in-memory outbox (tests). */
@@ -38,6 +40,19 @@ const serverSchema = z.object({
     z.string().startsWith("re_", { error: "must start with re_" }).optional(),
   ),
   EMAIL_FROM: optional(z.string().min(3).default("Mavi Star <onboarding@resend.dev>")),
+  /** Image uploads (src/server/uploads). All three set: Cloudinary; otherwise local disk in dev. */
+  CLOUDINARY_CLOUD_NAME: optional(
+    z
+      .string()
+      .regex(/^[A-Za-z0-9_-]+$/)
+      .optional(),
+  ),
+  CLOUDINARY_API_KEY: optional(z.string().optional()),
+  CLOUDINARY_API_SECRET: optional(z.string().optional()),
+  /** "true" allows local-disk uploads with a production build (E2E, CI). Ignored on Vercel. */
+  LOCAL_UPLOADS: optional(z.enum(["true", "false"]).default("false")),
+  /** Set by Vercel ("1") on every build and function. */
+  VERCEL: optional(z.string().optional()),
 });
 
 const clientSchema = z.object({
@@ -111,6 +126,11 @@ function createEnv(): Env {
     AUTH_SECRET: process.env.AUTH_SECRET,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     EMAIL_FROM: process.env.EMAIL_FROM,
+    CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
+    CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
+    CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
+    LOCAL_UPLOADS: process.env.LOCAL_UPLOADS,
+    VERCEL: process.env.VERCEL,
   });
   // A production server must never fall back to the dev secret. `next build`
   // also runs with NODE_ENV=production but needs no secret, so it is exempt.
