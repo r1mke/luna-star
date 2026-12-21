@@ -148,6 +148,6 @@ test.describe("admin access", () => {
     // An off-site ?redirect= cannot leave /admin.
     await login(page, "/admin/prijava?redirect=%2F%2Fevil.com%2Fadmin", email);
     await page.waitForURL("/admin");
-    await expect(page.getByRole("heading", { level: 1, name: "Admin panel" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Pregled" })).toBeVisible();
   });
 });
