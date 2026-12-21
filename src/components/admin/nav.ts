@@ -23,6 +23,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: "/admin/kompleti", label: "Kompleti", group: "katalog" },
   { href: "/admin/pocetna", label: "Početna stranica", group: "sadrzaj" },
   { href: "/admin/zabranjene-rijeci", label: "Zabranjene riječi", group: "sadrzaj" },
+  { href: "/admin/emailovi", label: "E-mail obavijesti", group: "sistem", ownerOnly: true },
   { href: "/admin/postavke", label: "Postavke", group: "sistem", ownerOnly: true },
 ];
 

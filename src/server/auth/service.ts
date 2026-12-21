@@ -1,14 +1,11 @@
 import "server-only";
 
-import {
-  alreadyRegisteredTemplate,
-  resetPasswordTemplate,
-  verifyEmailTemplate,
-} from "@/emails/auth";
-import { env } from "@/env";
+import { alreadyRegisteredTemplate } from "@/emails/auth";
 import { Prisma, type AuthTokenType } from "@/generated/prisma/client";
+import { absoluteUrl } from "@/server/absolute-url";
 import { db } from "@/server/db";
 import { sendEmail } from "@/server/email/send";
+import { sendTemplate } from "@/server/email/send-template";
 import { loginSchema, type Register } from "@/shared/schemas/auth";
 
 import { hashPassword, verifyAgainstDummy, verifyPassword } from "./password";
@@ -38,8 +35,6 @@ function scheduler(defer?: Defer) {
     flush: () => Promise.all(pending),
   };
 }
-
-export const absoluteUrl = (path: string) => new URL(path, env.NEXT_PUBLIC_SITE_URL).toString();
 
 async function issueToken(tx: Tx, userId: string, type: AuthTokenType): Promise<string> {
   // Only the newest link of each kind stays valid.
@@ -74,10 +69,10 @@ async function linkGuestOrders(tx: Tx, userId: string, email: string): Promise<n
 
 function sendVerification(user: { email: string; name: string | null }, raw: string) {
   const url = absoluteUrl(`/potvrda-emaila?token=${encodeURIComponent(raw)}`);
-  return sendEmail({
+  return sendTemplate({
+    key: "account.verify-email",
     to: user.email,
-    templateKey: "auth.verify-email",
-    ...verifyEmailTemplate({ name: user.name, url }),
+    vars: { customerName: user.name, actionUrl: url },
   });
 }
 
@@ -228,7 +223,7 @@ export type VerifyResult =
 export async function verifyEmail(
   rawToken: string,
   password: string,
-  { ip }: { ip: string },
+  { ip, defer }: { ip: string; defer?: Defer },
 ): Promise<VerifyResult> {
   if (!(await hitLimits([["verifyEmail", `${hashToken(rawToken)}:${ip}`]]))) {
     return { status: "rate_limited" };
@@ -244,17 +239,29 @@ export async function verifyEmail(
     : await verifyAgainstDummy(password);
   if (!usable || !passwordOk) return { status: "invalid" };
 
-  return db.$transaction(async (tx) => {
+  const verified = await db.$transaction(async (tx) => {
     const userId = await consumeToken(tx, rawToken, "EMAIL_VERIFICATION");
-    if (!userId) return { status: "invalid" as const };
+    if (!userId) return null;
     const user = await tx.user.update({
       where: { id: userId },
       data: { emailVerified: new Date() },
-      select: { id: true, email: true },
+      select: { id: true, email: true, name: true },
     });
-    const linkedOrders = await linkGuestOrders(tx, user.id, user.email);
-    return { status: "ok" as const, linkedOrders };
+    return { user, linkedOrders: await linkGuestOrders(tx, user.id, user.email) };
   });
+  if (!verified) return { status: "invalid" };
+
+  const { user, linkedOrders } = verified;
+  const mail = scheduler(defer);
+  mail.run(() =>
+    sendTemplate({
+      key: "account.welcome",
+      to: user.email,
+      vars: { customerName: user.name, actionUrl: absoluteUrl("/moj-nalog") },
+    }),
+  );
+  await mail.flush();
+  return { status: "ok", linkedOrders };
 }
 
 export async function resendVerification(
@@ -295,10 +302,10 @@ export async function requestPasswordReset(
     const raw = await db.$transaction((tx) => issueToken(tx, user.id, "PASSWORD_RESET"));
     const url = absoluteUrl(`/nova-lozinka?token=${encodeURIComponent(raw)}`);
     mail.run(() =>
-      sendEmail({
+      sendTemplate({
+        key: "account.password-reset",
         to: user.email,
-        templateKey: "auth.reset-password",
-        ...resetPasswordTemplate({ name: user.name, url }),
+        vars: { customerName: user.name, actionUrl: url },
       }),
     );
   }

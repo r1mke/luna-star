@@ -116,6 +116,7 @@ export async function verifyEmailAction(
   }
   const result = await verifyEmail(parsed.data.token, parsed.data.password, {
     ip: await requestIp(),
+    defer,
   });
   if (result.status === "rate_limited") return { status: "error", message: AUTH_TEXT.rateLimited };
   if (result.status !== "ok") return { status: "error", message: AUTH_TEXT.verifyFailed };

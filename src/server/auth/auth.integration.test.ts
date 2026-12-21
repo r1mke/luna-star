@@ -93,7 +93,7 @@ describe.skipIf(!reachable)("server/auth", () => {
 
       const mails = outbox.to(email);
       expect(mails).toHaveLength(1);
-      expect(mails[0]!.templateKey).toBe("auth.verify-email");
+      expect(mails[0]!.templateKey).toBe("account.verify-email");
       const raw = tokenFrom(mails[0]!.text);
       // Only the hash is stored.
       expect(await db.authToken.count({ where: { tokenHash: raw } })).toBe(0);
@@ -108,7 +108,12 @@ describe.skipIf(!reachable)("server/auth", () => {
 
       // Single use.
       expect(await svc.verifyEmail(raw, PASSWORD, { ip: ip() })).toEqual({ status: "invalid" });
-      expect(await db.emailLog.count({ where: { to: email, status: "SENT" } })).toBe(1);
+      // The welcome is sent once, by the verification that succeeded.
+      expect(outbox.to(email).map((m) => m.templateKey)).toEqual([
+        "account.verify-email",
+        "account.welcome",
+      ]);
+      expect(await db.emailLog.count({ where: { to: email, status: "SENT" } })).toBe(2);
     });
 
     it("concurrent use of one verification link succeeds once", async () => {
@@ -143,7 +148,10 @@ describe.skipIf(!reachable)("server/auth", () => {
       await svc.registerUser(register(email), { ip: ip() });
       await svc.registerUser(register(email), { ip: ip() });
       const mails = outbox.to(email);
-      expect(mails.map((m) => m.templateKey)).toEqual(["auth.verify-email", "auth.verify-email"]);
+      expect(mails.map((m) => m.templateKey)).toEqual([
+        "account.verify-email",
+        "account.verify-email",
+      ]);
       // Only the newest link works.
       expect(await svc.verifyEmail(tokenFrom(mails[0]!.text), PASSWORD, { ip: ip() })).toEqual({
         status: "invalid",
@@ -359,7 +367,7 @@ describe.skipIf(!reachable)("server/auth", () => {
       const user = await verifiedUser(email);
       expect(await svc.requestPasswordReset(email, { ip: ip() })).toEqual({ status: "ok" });
       const mail = outbox.to(email)[0]!;
-      expect(mail.templateKey).toBe("auth.reset-password");
+      expect(mail.templateKey).toBe("account.password-reset");
       const raw = tokenFrom(mail.text);
 
       expect(await svc.resetPassword(raw, "potpuno nova lozinka")).toEqual({ status: "ok" });

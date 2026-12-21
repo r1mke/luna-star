@@ -6,13 +6,13 @@ import type { ShippingZone } from "@/domain";
 import { env } from "@/env";
 import { findCity } from "@/server/cities";
 import { db } from "@/server/db";
+import { notifySafely, onOrderPlaced } from "@/server/notifications";
 import { getPricingContext } from "@/server/pricing/context";
 import { rateLimit } from "@/server/rate-limit";
 import { OutOfStockError, reserveStock } from "@/server/stock";
 import { isHoneypotFilled, placeOrderSchema } from "@/shared/schemas/checkout";
 
 import type { CartItemDTO, PricedCartDTO } from "./cart-pricing";
-import { onOrderPlaced } from "./events";
 import { formatOrderNumber, nextOrderNumber } from "./order-number";
 import { verifyOrderToken } from "./order-token";
 import { loadShippingSettings, priceCartLines } from "./price-cart";
@@ -222,12 +222,7 @@ export async function placeOrder(
       { maxWait: 10_000, timeout: 20_000 },
     );
 
-    try {
-      await onOrderPlaced(order.id);
-    } catch {
-      // Notifications must never undo or fail a committed order.
-      console.error("onOrderPlaced failed for an order");
-    }
+    await notifySafely(() => onOrderPlaced({ orderId: order.id }));
 
     return {
       status: "OK",

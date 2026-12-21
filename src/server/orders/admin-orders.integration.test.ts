@@ -168,9 +168,11 @@ describe.skipIf(!reachable)("admin orders", () => {
 
     await change({ orderId: first.id, from: "SHIPPED", to: "REFUSED", reason: "Interno" });
     // Staff notes on a refusal are never handed to customer notifications.
-    expect(onOrderStatusChanged).toHaveBeenLastCalledWith(
-      expect.objectContaining({ to: "REFUSED", note: null }),
-    );
+    expect(onOrderStatusChanged).toHaveBeenLastCalledWith({
+      orderId: first.id,
+      from: "SHIPPED",
+      to: "REFUSED",
+    });
     await change({ orderId: second.id, from: "SHIPPED", to: "REFUSED" });
 
     expect(await stockOf(db, variantM.id)).toBe(2);
