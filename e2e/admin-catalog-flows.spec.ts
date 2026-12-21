@@ -255,9 +255,12 @@ test("a homepage section can be previewed, shown and hidden", async ({ page, bro
 });
 
 test("categories, sizes and colours in use are protected", async ({ page }) => {
+  // Its own product: the seed leaves "Torbe" empty, and an empty category can be deleted.
+  const product = await createProductInDb(uniqueName("E2E torba"), 3000);
   await page.goto("/admin/kategorije");
   await page.getByRole("button", { name: "Obriši Torbe" }).click();
   await expectNotice(page, "Kategorija ima proizvode");
+  await deleteProduct(page, product.id);
 
   const name = uniqueName("E2E kategorija");
   await page.goto("/admin/kategorije/nova");
