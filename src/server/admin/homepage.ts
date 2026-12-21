@@ -1,5 +1,6 @@
 import "server-only";
 
+import { DEFAULT_PROMO_MESSAGES } from "@/components/shop/promo-bar";
 import { flattenCategories } from "@/domain/category-rules";
 import { discountPhase, periodPhase } from "@/domain/discount-admin";
 import { moveItem, type MoveDirection } from "@/domain/ordering";
@@ -178,8 +179,7 @@ export async function getAdminSection(id: string) {
 }
 
 export type HomepagePreview = {
-  /** Null = no promo bar section is visible (the shop shows its default messages). */
-  promoMessages: string[] | null;
+  promoMessages: string[];
   sections: HomepageSection[];
 };
 
@@ -222,7 +222,7 @@ export async function previewHomepage(
   const visible = selectVisibleSections(rows, ctx.discounts, now);
   const promo = visible.find((s) => s.type === "PROMO_BAR");
   return {
-    promoMessages: promo?.type === "PROMO_BAR" ? promo.config.messages : null,
+    promoMessages: promo?.type === "PROMO_BAR" ? promo.config.messages : DEFAULT_PROMO_MESSAGES,
     sections: await resolveSections(visible, now),
   };
 }

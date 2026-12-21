@@ -53,6 +53,7 @@ export function useAdminForm<V extends object, T>({
 
   /** Clears errors of a field and everything nested in it. */
   function clearErrors(path: string) {
+    notice.clear(); // the message described the previous attempt
     setErrors((prev) => {
       const rest = Object.entries(prev).filter(([k]) => k !== path && !k.startsWith(`${path}.`));
       return rest.length === Object.keys(prev).length ? prev : Object.fromEntries(rest);

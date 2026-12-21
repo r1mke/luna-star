@@ -14,7 +14,11 @@ import {
 import { cn } from "@/components/ui";
 
 type Notice = { kind: "success" | "error"; text: string; id: number };
-type NoticeApi = { success: (text: string) => void; error: (text: string) => void };
+type NoticeApi = {
+  success: (text: string) => void;
+  error: (text: string) => void;
+  clear: () => void;
+};
 
 const NoticeContext = createContext<NoticeApi | null>(null);
 const SUCCESS_MS = 5000;
@@ -26,7 +30,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
   const api = useMemo<NoticeApi>(() => {
     const show = (kind: Notice["kind"]) => (text: string) =>
       setNotice((prev) => ({ kind, text, id: (prev?.id ?? 0) + 1 }));
-    return { success: show("success"), error: show("error") };
+    return { success: show("success"), error: show("error"), clear: () => setNotice(null) };
   }, []);
 
   useEffect(() => {
@@ -47,7 +51,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
             key={notice.id}
             role={notice.kind === "error" ? "alert" : "status"}
             className={cn(
-              "pointer-events-auto flex max-w-xl items-start gap-3 rounded-sm border-l-4 bg-white py-2 pr-2 pl-4 text-[15px] shadow-lg",
+              "flex max-w-xl items-start gap-3 rounded-sm border-l-4 bg-white py-2 pr-2 pl-4 text-[15px] shadow-lg",
               notice.kind === "error" ? "border-sale text-sale" : "border-navy text-navy",
             )}
           >
@@ -56,7 +60,8 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
               type="button"
               aria-label="Zatvori poruku"
               onClick={() => setNotice(null)}
-              className="flex size-11 shrink-0 items-center justify-center text-xl hover:bg-cream"
+              // Only this button takes clicks: the message must not block a form behind it.
+              className="pointer-events-auto flex size-11 shrink-0 items-center justify-center text-xl hover:bg-cream"
             >
               ×
             </button>

@@ -11,7 +11,6 @@ import {
   setSectionEnabled,
   updateSection,
 } from "@/server/admin/homepage";
-import { HomepagePreviewView } from "@/components/admin/catalog/homepage-preview";
 import { byIdSchema, moveSchema } from "@/shared/schemas/admin-common";
 import {
   sectionEnabledSchema,
@@ -66,18 +65,14 @@ export async function deleteSectionAction(input: unknown) {
 }
 
 /**
- * "Pregled kao kupac" for unsaved changes: renders the homepage with the draft
- * section on the server and returns it to the editor. Nothing is stored and no
- * URL exists for it, so only the signed-in admin ever sees it.
+ * "Pregled kao kupac" for unsaved changes: resolves the homepage with the draft
+ * section and returns it to the editor, which renders it with the shop's own
+ * components. Nothing is stored and no URL exists for it.
  */
 export async function previewSectionAction(input: unknown) {
   await requireAdmin();
   return runAction(sectionPreviewSchema, input, async (draft) => ({
     message: "",
-    data: (
-      <HomepagePreviewView
-        preview={await previewHomepage({ includeHidden: false, draft }, new Date())}
-      />
-    ),
+    data: await previewHomepage({ includeHidden: false, draft }, new Date()),
   }));
 }

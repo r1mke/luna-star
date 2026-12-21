@@ -5,8 +5,8 @@ import { Skeleton, cn } from "@/components/ui";
 
 import { NoticeProvider } from "./notice";
 
-/** Outer spacing of every catalog page (inside the admin shell's content area). */
-const container = "mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-8";
+/** Outer spacing inside the admin shell; the bottom leaves room for the notice. */
+const container = "mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:pt-8";
 
 export function PageShell({
   title,

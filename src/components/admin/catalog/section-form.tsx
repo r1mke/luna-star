@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import {
   createSectionAction,
@@ -9,12 +9,14 @@ import {
   updateSectionAction,
 } from "@/app/admin/(panel)/pocetna/actions";
 import { Button } from "@/components/ui";
+import type { HomepagePreview } from "@/server/admin/homepage";
 import type { PickerProduct } from "@/server/admin/products-queries";
 import { LIMITS } from "@/shared/limits";
 import { sectionFormSchema, type SectionFormInput } from "@/shared/schemas/homepage-admin";
 
 import { useRunAction } from "./action-button";
 import { CheckboxField, PeriodFields, SelectField, TextField, type Option } from "./fields";
+import { HomepagePreviewView } from "./homepage-preview";
 import { Card } from "./page-shell";
 import { SectionConfigFields } from "./section-config-fields";
 import { useAdminForm } from "./use-admin-form";
@@ -47,7 +49,7 @@ export function SectionForm({
       resetOnSuccess: !sectionId,
     });
   const previewRun = useRunAction();
-  const [preview, setPreview] = useState<{ key: string; view: ReactNode } | null>(null);
+  const [preview, setPreview] = useState<{ key: string; data: HomepagePreview } | null>(null);
   const key = JSON.stringify(values);
   const { type } = values;
 
@@ -55,7 +57,7 @@ export function SectionForm({
     if (!validate()) return;
     previewRun.run(
       () => previewSectionAction({ id: sectionId ?? null, section: values }),
-      (view) => setPreview({ key, view }),
+      (data) => setPreview({ key, data }),
     );
   }
 
@@ -135,7 +137,7 @@ export function SectionForm({
               ? "Ovako će početna izgledati kad se sekcija prikazuje. Pregled ne čuva izmjene."
               : "Podaci su promijenjeni nakon ovog pregleda. Osvježite pregled."}
           </p>
-          {preview.view}
+          <HomepagePreviewView preview={preview.data} />
         </section>
       )}
     </>
