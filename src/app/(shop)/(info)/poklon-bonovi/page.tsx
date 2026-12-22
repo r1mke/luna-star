@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { getShopSettings } from "@/server/settings";
+import { pageMetadata } from "@/shared/page-metadata";
 
 import { InfoPage } from "../_components/info-page";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Poklon bonovi",
   description:
     "Poklon bon Mavi Star je idealan poklon. Kupuje se u butiku u Kaknju, a iznos birate sami.",
-  alternates: { canonical: "/poklon-bonovi" },
-};
+  path: "/poklon-bonovi",
+});
 
 export default async function GiftCardsPage() {
   const { shop } = await getShopSettings();

@@ -1,16 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { getShopSettings } from "@/server/settings";
+import { pageMetadata } from "@/shared/page-metadata";
 
 import { DraftMarker, InfoPage } from "../_components/info-page";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Zamjena i povrat",
   description:
     "Zamjena artikla u roku od 14 dana od prijema pošiljke: uslovi, artikli koji se ne mijenjaju i troškovi dostave.",
-  alternates: { canonical: "/zamjena-i-povrat" },
-};
+  path: "/zamjena-i-povrat",
+});
 
 export default async function ExchangePage() {
   const { exchangeWindowDays: days } = await getShopSettings();

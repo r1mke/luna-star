@@ -3,6 +3,7 @@ import "server-only";
 import { bannedWordHits, type BannedWordHit } from "@/domain/banned-words";
 import { slugify, uniqueSlug } from "@/domain/slug";
 import { db } from "@/server/db";
+import { claimSlug, recordSlugChange } from "@/server/seo/slug-redirects";
 import type { Tx } from "@/server/stock";
 import { LIMITS } from "@/shared/limits";
 import type { ProductFormData, ProductStatus } from "@/shared/schemas/product-admin";
@@ -57,6 +58,7 @@ function toRow(data: ProductFormData, slug: string) {
 export async function createProduct(data: ProductFormData): Promise<{ id: string; slug: string }> {
   return db.$transaction(async (tx) => {
     const slug = await resolveSlug(data.slug, data.name, "proizvod", takenProductSlugs(tx));
+    await claimSlug(tx, "PRODUCT", slug);
     return tx.product.create({
       data: { ...toRow(data, slug), status: "DRAFT" },
       select: { id: true, slug: true },
@@ -69,13 +71,24 @@ export async function updateProduct(id: string, data: ProductFormData): Promise<
     await lockProduct(tx, id);
     const current = await tx.product.findUniqueOrThrow({
       where: { id },
-      select: { sizeSystemId: true, _count: { select: { variants: true } } },
+      select: {
+        slug: true,
+        publishedAt: true,
+        sizeSystemId: true,
+        _count: { select: { variants: true } },
+      },
     });
     if (current.sizeSystemId !== data.sizeSystemId && current._count.variants > 0) {
       throw new CatalogError(PRODUCT_MESSAGES.sizeSystemLocked, "sizeSystemId");
     }
     const slug = await resolveSlug(data.slug, data.name, "proizvod", takenProductSlugs(tx, id));
     await tx.product.update({ where: { id }, data: toRow(data, slug) });
+    // An address nobody could have seen yet needs no redirect.
+    if (current.publishedAt) {
+      await recordSlugChange(tx, { kind: "PRODUCT", id, from: current.slug, to: slug });
+    } else {
+      await claimSlug(tx, "PRODUCT", slug);
+    }
     await assertPublishable(tx, id);
     return { slug };
   });

@@ -13,6 +13,7 @@ import { RelatedProducts } from "@/components/product/related-products";
 import { getProduct, getProductMeta, getRelatedProducts } from "@/server/catalog/product";
 import { getShopSettings } from "@/server/settings";
 import { LIMITS } from "@/shared/limits";
+import { pageMetadata } from "@/shared/page-metadata";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -35,28 +36,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const description =
     meta.seoDescription ?? clip(meta.description || meta.name, LIMITS.SEO_DESCRIPTION_MAX);
-  const url = `/proizvod/${meta.slug}`;
-  return {
+  return pageMetadata({
     title: meta.seoTitle ?? meta.name,
     description,
-    alternates: { canonical: url },
-    openGraph: {
-      type: "website",
-      url,
-      title: meta.seoTitle ?? meta.name,
-      description,
-      images: meta.image
-        ? [
-            {
-              url: meta.image.url,
-              width: meta.image.width,
-              height: meta.image.height,
-              alt: meta.image.alt || meta.name,
-            },
-          ]
-        : undefined,
-    },
-  };
+    path: `/proizvod/${meta.slug}`,
+    image: meta.image
+      ? {
+          url: meta.image.url,
+          width: meta.image.width,
+          height: meta.image.height,
+          alt: meta.image.alt || meta.name,
+        }
+      : undefined,
+  });
 }
 
 export default async function ProductPage({ params, searchParams }: Props) {
@@ -73,7 +65,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <ProductJsonLd product={product} />
+      <ProductJsonLd product={product} settings={settings} />
       <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6">
         <nav aria-label="Putanja" className="text-[13px] text-muted">
           <ol className="flex flex-wrap items-center gap-x-1.5">

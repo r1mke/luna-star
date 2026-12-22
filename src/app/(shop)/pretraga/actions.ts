@@ -4,7 +4,8 @@ import { headers } from "next/headers";
 
 import { searchProducts } from "@/server/catalog/search";
 import { clientIp, rateLimit } from "@/server/rate-limit";
-import { SEARCH_SUGGEST_LIMIT, searchQuerySchema } from "@/shared/schemas/search";
+import { searchQuerySchema } from "@/shared/schemas/search";
+import { SEARCH_SUGGEST_LIMIT } from "@/shared/search-config";
 
 export type SearchSuggestion = {
   slug: string;

@@ -3,6 +3,7 @@ import { connection } from "next/server";
 
 import { ListingBody, ListingHeader } from "@/components/shop/listing-view";
 import { listProducts } from "@/server/catalog/listing";
+import { pageMetadata } from "@/shared/page-metadata";
 import { listingHref, parseListingQuery, type RawSearchParams } from "@/shared/schemas/listing";
 
 const PATH = "/akcija";
@@ -16,7 +17,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const { page } = parseListingQuery(await searchParams);
   const canonical = listingHref(PATH, { page });
   const title = page > 1 ? `${TITLE} – stranica ${page}` : TITLE;
-  return { title, description: DESCRIPTION, alternates: { canonical } };
+  return pageMetadata({ title, description: DESCRIPTION, path: canonical });
 }
 
 /** Every product with a discount active right now (the domain decides, per request). */

@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SHOP_INFO } from "@/shared/shop-info";
+import { pageMetadata } from "@/shared/page-metadata";
 
 import { DraftMarker, InfoPage } from "../_components/info-page";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Uslovi korištenja",
   description: "Uslovi korištenja webshopa Mavi Star i uslovi kupovine pouzećem.",
-  alternates: { canonical: "/uslovi-koristenja" },
-};
+  path: "/uslovi-koristenja",
+});
 
 export default function TermsPage() {
   const { address } = SHOP_INFO;

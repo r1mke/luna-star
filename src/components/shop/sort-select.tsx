@@ -9,7 +9,7 @@ import {
   listingHref,
   type ListingQuery,
   type ListingSort,
-} from "@/shared/schemas/listing";
+} from "@/shared/listing-query";
 
 export function SortSelect({ basePath, query }: { basePath: string; query: ListingQuery }) {
   const router = useRouter();

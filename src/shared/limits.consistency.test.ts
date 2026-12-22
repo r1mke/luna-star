@@ -54,6 +54,8 @@ const COLUMN_LIMITS: Record<string, LimitKey> = {
   "Bundle.description": "DESCRIPTION_MAX",
   "Bundle.imageUrl": "URL_MAX",
 
+  "SlugRedirect.slug": "SLUG_MAX",
+
   "City.name": "CITY_NAME_MAX",
   "City.postalCode": "POSTAL_CODE_MAX",
 

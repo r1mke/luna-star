@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { cn } from "@/components/ui";
 import { paginationWindow } from "@/domain/listing-filters";
-import { listingHref, type ListingQuery } from "@/shared/schemas/listing";
+import { listingHref, type ListingQuery } from "@/shared/listing-query";
 
 const cell = "flex h-11 min-w-11 items-center justify-center px-3 text-sm font-semibold";
 

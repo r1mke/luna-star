@@ -10,7 +10,7 @@ import { productHref } from "@/components/product/links";
 import { cn } from "@/components/ui";
 import { formatKM } from "@/shared/format";
 import { LIMITS } from "@/shared/limits";
-import { SEARCH_SUGGEST_MIN_CHARS } from "@/shared/schemas/search";
+import { SEARCH_SUGGEST_MIN_CHARS } from "@/shared/search-config";
 
 const DEBOUNCE_MS = 250;
 

@@ -1,17 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
 import { getShopSettings } from "@/server/settings";
 import { formatKM } from "@/shared/format";
+import { pageMetadata } from "@/shared/page-metadata";
 
 import { InfoPage } from "../_components/info-page";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Dostava i plaćanje",
   description:
     "Dostava na kućnu adresu u cijeloj BiH za 1–3 radna dana, besplatno u Kaknju. Plaćanje pouzećem, gotovinom kuriru.",
-  alternates: { canonical: "/dostava-i-placanje" },
-};
+  path: "/dostava-i-placanje",
+});
 
 export default async function ShippingPage() {
   const { shipping } = await getShopSettings();

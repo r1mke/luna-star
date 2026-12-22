@@ -11,6 +11,7 @@ export const CACHE_TAGS = {
   /** All product listings; plus a per-product tag from `productTag()`. */
   products: "products",
   homepage: "homepage",
+  bannedWords: "banned-words",
 } as const;
 
 export const productTag = (productId: string) => `product:${productId}`;

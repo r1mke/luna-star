@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 
 import { env } from "@/env";
+import { SITE_NAME } from "@/shared/page-metadata";
 
 import "./globals.css";
 
@@ -20,7 +21,6 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-const SITE_NAME = "Mavi Star";
 const DEFAULT_TITLE = "Mavi Star – butik odjeće Kakanj";
 const DESCRIPTION =
   "Mavi Star, butik odjeće u Kaknju: ženska, muška i dječija odjeća, obuća, torbe i aksesoari. " +
@@ -38,7 +38,9 @@ export const metadata: Metadata = {
     title: DEFAULT_TITLE,
     description: DESCRIPTION,
     url: "/",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: DEFAULT_TITLE }],
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
