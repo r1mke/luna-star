@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { StarIcon } from "@/components/ui";
+import { Logo } from "@/components/ui";
 import { getMainNavigation } from "@/server/catalog/navigation";
 import { getShopSettings } from "@/server/settings";
 import { normalizeBaPhone } from "@/shared/schemas/common";
@@ -28,9 +28,8 @@ export async function SiteFooter() {
     <footer className="mt-auto bg-navy text-[#D5D9E2]">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8 lg:py-14">
         <div>
-          <p className="flex items-center gap-1.5 font-serif text-[32px] leading-none font-semibold text-white">
-            Mavi Star
-            <StarIcon size={16} className="-mt-3 text-gold" />
+          <p>
+            <Logo className="text-[26px] text-white" />
           </p>
           <p className="mt-4 max-w-56 text-sm leading-relaxed">
             Butik odjeće, obuće i aksesoara u Kaknju.

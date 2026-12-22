@@ -44,6 +44,7 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 | 2026-12-21 | Odbijen zahtjev: kupac može poslati novi unutar 14 dana | Odgovor klijenta |
 | 2026-12-21 | Donji veš, kupaći i čarape: zahtjev samo uz razlog „Oštećeno” ili „Pogrešan artikal” | Odgovor klijenta |
 | 2026-12-21 | Odobrena zamjena čuva komad 14 dana; ako artikal ne stigne, zahtjev ističe i komad se automatski vraća na zalihu | Odgovor klijenta |
+| 2026-12-21 | Butik je odustao od web shopa. Projekat se završava kao **portfolio** rad, s novim logom u istim bojama | Odluka vlasnika projekta |
 
 ## Pitanja za klijenta (otvorena)
 1. Logo: postoji li vektorska verzija (SVG/AI/PDF) ili PNG s providnom pozadinom?
@@ -58,6 +59,11 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 - Adresa/telefon, domena, kurir/dostava, pravila zamjene, veličine, nalozi, dodatne funkcije, fotografije: vidi tabelu „Odluke”.
 
 ## Dnevnik
+
+### 2026-12-21: novi logo
+- Originalni logo butika više se ne koristi. Novi znak: četverokraka zvijezda čiji gornji krak prelazi u kuku vješalice, natpis velikim slovima (Cormorant Garamond), iste boje.
+- Vektorski fajlovi u `public/brand/`, komponenta `Logo`; zamijenjeni zaglavlje, podnožje, admin, ikonica i slika za dijeljenje.
+- Otvoreno: naziv, adresa, telefon i Facebook link su i dalje od stvarnog butika.
 
 ### 2026-12-21: Faza 7, sigurnost i pristupačnost (prvi dio)
 - Rate limit može dijeliti brojače preko Upstasha; bez ključeva, ili ako Upstash ne radi, broji u memoriji kao do sada. E-mail i IP adrese se šalju samo kao hash. Isprobano samo s lažnim odgovorima, jer nalog još ne postoji.
