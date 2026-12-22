@@ -46,7 +46,7 @@ export type EmailTemplateDefinition = {
 };
 
 const SHOP = ["shopPhone", "shopHours"] as const;
-const SIGNATURE = `\n\nHvala što kupujete u Mavi Staru!\nMavi Star, Kakanj · {{shopPhone}} · {{shopHours}}`;
+const SIGNATURE = `\n\nHvala što kupujete u Luna Staru!\nLuna Star, Kakanj · {{shopPhone}} · {{shopHours}}`;
 
 const defineTemplates = <K extends string>(templates: Record<K, EmailTemplateDefinition>) =>
   templates;
@@ -247,9 +247,9 @@ export const EMAIL_TEMPLATES = defineTemplates({
   "account.verify-email": {
     name: "Potvrda e-mail adrese",
     audience: "customer",
-    subject: "Potvrdite e-mail adresu – Mavi Star",
+    subject: "Potvrdite e-mail adresu – Luna Star",
     body:
-      "Pozdrav {{customerName}},\n\nhvala što ste otvorili nalog u Mavi Star webshopu. Potvrdite e-mail adresu:\n\n{{actionUrl}}\n\n" +
+      "Pozdrav {{customerName}},\n\nhvala što ste otvorili nalog u Luna Star webshopu. Potvrdite e-mail adresu:\n\n{{actionUrl}}\n\n" +
       "Link vrijedi 24 sata. Ako niste otvorili nalog, zanemarite ovu poruku.",
     placeholders: ["customerName", "actionUrl", ...SHOP],
     required: ["actionUrl"],
@@ -259,7 +259,7 @@ export const EMAIL_TEMPLATES = defineTemplates({
   "account.password-reset": {
     name: "Nova lozinka",
     audience: "customer",
-    subject: "Nova lozinka – Mavi Star",
+    subject: "Nova lozinka – Luna Star",
     body:
       "Pozdrav {{customerName}},\n\nprimili smo zahtjev za novu lozinku za vaš nalog. Novu lozinku postavite ovdje:\n\n{{actionUrl}}\n\n" +
       "Link vrijedi 1 sat i može se iskoristiti samo jednom. Nakon promjene lozinke bićete odjavljeni sa svih uređaja. " +
@@ -272,7 +272,7 @@ export const EMAIL_TEMPLATES = defineTemplates({
   "account.welcome": {
     name: "Dobrodošlica",
     audience: "customer",
-    subject: "Dobro došli u Mavi Star",
+    subject: "Dobro došli u Luna Star",
     body:
       "Pozdrav {{customerName}},\n\ndobro došli! U svom nalogu možete pratiti narudžbe, čuvati adrese i listu želja te " +
       "zatražiti zamjenu ili povrat.\n\n{{actionUrl}}" +

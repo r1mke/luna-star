@@ -1,6 +1,6 @@
 /**
  * Pure schema.org builders. `url` turns a path into an absolute address.
- * `brand` is always "Mavi Star" (CLAUDE.md rule 8); prices are what the
+ * `brand` is always "Luna Star" (CLAUDE.md rule 8); prices are what the
  * customer pays right now.
  */
 import type { ProductView } from "@/server/catalog/product-view";

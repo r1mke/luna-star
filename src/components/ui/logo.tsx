@@ -38,7 +38,7 @@ export function Logo({ className, ...props }: ComponentProps<"span">) {
       {...props}
     >
       <LogoSymbol className="h-[1.7em] w-auto" />
-      <span className="mt-[0.45em]">Mavi Star</span>
+      <span className="mt-[0.45em]">Luna Star</span>
     </span>
   );
 }

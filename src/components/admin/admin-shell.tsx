@@ -70,7 +70,7 @@ function Brand() {
       className="inline-flex min-h-11 items-center gap-2 font-serif text-xl font-semibold text-white focus-visible:outline-white"
     >
       <LogoSymbol className="h-7 w-auto" />
-      Mavi Star admin
+      Luna Star admin
     </Link>
   );
 }

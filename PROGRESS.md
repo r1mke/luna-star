@@ -45,6 +45,7 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 | 2026-12-21 | Donji veš, kupaći i čarape: zahtjev samo uz razlog „Oštećeno” ili „Pogrešan artikal” | Odgovor klijenta |
 | 2026-12-21 | Odobrena zamjena čuva komad 14 dana; ako artikal ne stigne, zahtjev ističe i komad se automatski vraća na zalihu | Odgovor klijenta |
 | 2026-12-21 | Butik je odustao od web shopa. Projekat se završava kao **portfolio** rad, s novim logom u istim bojama | Odluka vlasnika projekta |
+| 2026-12-21 | Svi podaci butika su izmišljeni: naziv **Luna Star**, adresa „Demo ulica 1, 72240 Kakanj”, telefon 060 000 000, bez Facebook linka; na vrhu sajta traka „Demo projekat za portfolio” | Odluka vlasnika projekta |
 
 ## Pitanja za klijenta (otvorena)
 1. Logo: postoji li vektorska verzija (SVG/AI/PDF) ili PNG s providnom pozadinom?
@@ -63,6 +64,12 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 ### 2026-12-21: novi logo
 - Originalni logo butika više se ne koristi. Novi znak: četverokraka zvijezda čiji gornji krak prelazi u kuku vješalice, natpis velikim slovima (Cormorant Garamond), iste boje.
 - Vektorski fajlovi u `public/brand/`, komponenta `Logo`; zamijenjeni zaglavlje, podnožje, admin, ikonica i slika za dijeljenje.
+
+### 2026-12-21: izmišljeni podaci (portfolio)
+- Naziv Luna Star u kodu, seedu, e-mailovima, metapodacima i logu; adresa i telefon izmišljeni, Facebook link uklonjen, karta bez oznake.
+- Demo traka u zaglavlju i napomena u podnožju i e-mailovima. Grad Kakanj i dostavna zona ostaju.
+- Migracija `20261221220000_portfolio_shop_data` mijenja postojeće baze, ali samo redove koji još imaju stare seed vrijednosti.
+- Interni nazivi (`mavistar.cart.v1`, nazivi baza, Cloudinary folder `mavi-star`, paket) ostali su, jer se ne vide na sajtu.
 - Otvoreno: naziv, adresa, telefon i Facebook link su i dalje od stvarnog butika.
 
 ### 2026-12-21: Faza 7, sigurnost i pristupačnost (prvi dio)

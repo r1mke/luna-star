@@ -28,7 +28,7 @@ e2e/                 Playwright testovi
 5. **Autorizacija na serveru** za svaku admin akciju i rutu (provjera uloge), ne samo skrivanje u UI-ju.
 6. **Auth ne otkriva postoji li nalog** (generičke poruke). Javni endpointi koji pišu ili šalju imaju rate limit.
 7. **Korisnički unos se escapuje** na izlazu (e-mail HTML) kroz jedan helper.
-8. **Nazivi brendova** (lista u bazi `BannedWord`) nikad ne ulaze u feedove ni JSON-LD; `brand` je uvijek „Mavi Star”.
+8. **Nazivi brendova** (lista u bazi `BannedWord`) nikad ne ulaze u feedove ni JSON-LD; `brand` je uvijek naziv shopa „Luna Star” (portfolio verzija, `SITE_NAME`).
 9. **Tajne samo u env varijablama** (`src/env.ts` ih validira). Nikad u kodu, testovima ni logovima.
 10. Svaka ruta ima `loading.tsx` (skeleton istog rasporeda) i `error.tsx`. Filteri i paginacija žive u URL `searchParams`, a server gradi upit.
 11. **Mobile-first**: svaka stranica mora raditi na 390 px, 768 px i 1440 px. Dodirne površine ≥ 44 px, kontrast WCAG AA.

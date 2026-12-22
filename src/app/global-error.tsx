@@ -25,7 +25,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
           padding: "1rem",
         }}
       >
-        <title>Greška | Mavi Star Kakanj</title>
+        <title>Greška | Luna Star Kakanj</title>
         <main>
           <h1 style={{ fontFamily: "Georgia, serif", fontSize: "2.25rem", margin: 0 }}>
             Nešto nije u redu

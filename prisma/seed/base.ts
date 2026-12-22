@@ -59,7 +59,7 @@ export const CATEGORY_TREE: CategorySeed[] = [
     name: "Žene",
     sizeSystem: "clothing",
     description:
-      "Ženska odjeća u Mavi Staru: haljine, majice, dukserice, jakne i farmerke za svaki dan. Dostava na području cijele BiH, plaćanje pouzećem.",
+      "Ženska odjeća u Luna Staru: haljine, majice, dukserice, jakne i farmerke za svaki dan. Dostava na području cijele BiH, plaćanje pouzećem.",
     children: [
       { slug: "zene-haljine", name: "Haljine" },
       { slug: "zene-majice-i-topovi", name: "Majice i topovi" },
@@ -75,7 +75,7 @@ export const CATEGORY_TREE: CategorySeed[] = [
     name: "Muškarci",
     sizeSystem: "clothing",
     description:
-      "Muška odjeća u Mavi Staru: majice, dukserice, jakne i farmerke. Dostava na području cijele BiH, plaćanje pouzećem.",
+      "Muška odjeća u Luna Staru: majice, dukserice, jakne i farmerke. Dostava na području cijele BiH, plaćanje pouzećem.",
     children: [
       { slug: "muskarci-majice", name: "Majice" },
       { slug: "muskarci-dukserice", name: "Dukserice" },
@@ -146,11 +146,11 @@ export const SETTINGS: Record<string, string> = {
   [SETTING_KEYS.shippingTrackingUrl]: "",
   [SETTING_KEYS.stockLowThreshold]: "3",
   [SETTING_KEYS.exchangeWindowDays]: "14",
-  [SETTING_KEYS.shopName]: "Mavi Star",
-  [SETTING_KEYS.shopStreet]: "Branilaca bb, Sunce 2 (nove zgrade ispod zgrade Elektroprivrede)",
+  [SETTING_KEYS.shopName]: "Luna Star",
+  [SETTING_KEYS.shopStreet]: "Demo ulica 1",
   [SETTING_KEYS.shopPostalCode]: "72240",
   [SETTING_KEYS.shopCity]: "Kakanj",
-  [SETTING_KEYS.shopPhone]: "062 888 929",
+  [SETTING_KEYS.shopPhone]: "060 000 000",
   [SETTING_KEYS.shopHours]: "Pon–sub: 09–19 h",
   [SETTING_KEYS.notificationsAdminEmail]: "",
 };

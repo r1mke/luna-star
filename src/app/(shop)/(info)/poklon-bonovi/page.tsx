@@ -8,7 +8,7 @@ import { InfoPage } from "../_components/info-page";
 export const metadata = pageMetadata({
   title: "Poklon bonovi",
   description:
-    "Poklon bon Mavi Star je idealan poklon. Kupuje se u butiku u Kaknju, a iznos birate sami.",
+    "Poklon bon Luna Star je idealan poklon. Kupuje se u butiku u Kaknju, a iznos birate sami.",
   path: "/poklon-bonovi",
 });
 
@@ -17,7 +17,7 @@ export default async function GiftCardsPage() {
   return (
     <InfoPage
       title="Poklon bonovi"
-      lead="Niste sigurni šta pokloniti? Poklonite izbor uz poklon bon Mavi Star."
+      lead="Niste sigurni šta pokloniti? Poklonite izbor uz poklon bon Luna Star."
     >
       <h2>Kako kupiti poklon bon</h2>
       <p>

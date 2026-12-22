@@ -100,7 +100,7 @@ test.describe("structured data, sitemap and feed", () => {
     );
     expect(result.broken).toBe(false);
     expect(result.items).toBeGreaterThan(0);
-    expect(result.brands).toEqual(["Mavi Star"]);
+    expect(result.brands).toEqual(["Luna Star"]);
   });
 
   test("unknown products and categories answer 404, old addresses 308", async ({

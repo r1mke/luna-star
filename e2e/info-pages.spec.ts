@@ -7,7 +7,7 @@ const PAGES = [
   { path: "/privatnost", title: "Politika privatnosti", text: "Koje podatke prikupljamo" },
   { path: "/tabela-velicina", title: "Tabela veličina", text: "XXL" },
   { path: "/poklon-bonovi", title: "Poklon bonovi", text: "samo u butiku" },
-  { path: "/kontakt", title: "Kontakt", text: "062 888 929" },
+  { path: "/kontakt", title: "Kontakt", text: "060 000 000" },
 ] as const;
 
 test.describe("info pages", () => {
@@ -26,18 +26,15 @@ test.describe("info pages", () => {
     });
   }
 
-  test("contact page has a call link, Facebook link and a map", async ({ page }) => {
+  test("contact page has a call link and a map", async ({ page }) => {
     await page.goto("/kontakt");
     const main = page.getByRole("main");
     await expect(main.getByRole("link", { name: /Pozovite nas/ })).toHaveAttribute(
       "href",
-      "tel:+38762888929",
+      "tel:+38760000000",
     );
-    await expect(main.getByRole("link", { name: "Facebook stranica" })).toHaveAttribute(
-      "href",
-      /facebook\.com/,
-    );
-    await expect(page.locator('iframe[title="Karta: Mavi Star, Kakanj"]')).toHaveAttribute(
+    await expect(main.getByRole("link", { name: /facebook/i })).toHaveCount(0);
+    await expect(page.locator('iframe[title="Karta: Luna Star, Kakanj"]')).toHaveAttribute(
       "src",
       /openstreetmap\.org/,
     );

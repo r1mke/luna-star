@@ -7,18 +7,18 @@ import { DraftMarker, InfoPage } from "../_components/info-page";
 
 export const metadata = pageMetadata({
   title: "Uslovi korištenja",
-  description: "Uslovi korištenja webshopa Mavi Star i uslovi kupovine pouzećem.",
+  description: "Uslovi korištenja webshopa Luna Star i uslovi kupovine pouzećem.",
   path: "/uslovi-koristenja",
 });
 
 export default function TermsPage() {
   const { address } = SHOP_INFO;
   return (
-    <InfoPage title="Uslovi korištenja" lead="Uslovi kupovine u webshopu Mavi Star.">
+    <InfoPage title="Uslovi korištenja" lead="Uslovi kupovine u webshopu Luna Star.">
       <DraftMarker />
       <h2>1. Prodavac</h2>
       <p>
-        Webshop vodi butik Mavi Star, {address.street}, {address.postalCode} {address.city}, Bosna i
+        Webshop vodi butik Luna Star, {address.street}, {address.postalCode} {address.city}, Bosna i
         Hercegovina.
       </p>
 

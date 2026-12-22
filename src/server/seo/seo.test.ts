@@ -37,7 +37,7 @@ describe("shop and breadcrumb", () => {
     const [store, site] = shopJsonLd(settings.shop, url)["@graph"];
     expect(store).toMatchObject({
       "@type": "ClothingStore",
-      telephone: "+38762888929",
+      telephone: "+38760000000",
       address: { addressLocality: "Kakanj", addressCountry: "BA" },
       openingHoursSpecification: { opens: "09:00", closes: "19:00" },
     });
@@ -113,7 +113,7 @@ describe("productJsonLd", () => {
     expect(data).toMatchObject({
       "@type": "ProductGroup",
       productGroupID: "p1",
-      brand: { name: "Mavi Star" },
+      brand: { name: "Luna Star" },
       image: ["https://mavistar.example/a.jpg"],
       hasVariant: [
         {
@@ -228,7 +228,7 @@ describe("product feed", () => {
     expect(xml).toContain("<g:price>59.90 BAM</g:price><g:sale_price>30.00 BAM</g:sale_price>");
   });
 
-  it("leaves out banned words and products without a photo; brand is always Mavi Star", () => {
+  it("leaves out banned words and products without a photo; brand is always Luna Star", () => {
     const branded = { ...row, id: "p2", description: "kao GUČČI" };
     const inCategory = feed({ bannedWords: ["haljine"] });
     expect(inCategory).not.toContain("<item>");
@@ -236,7 +236,7 @@ describe("product feed", () => {
     expect(xml.match(/<item>/g)).toHaveLength(2);
     expect(xml.toLowerCase()).not.toMatch(/gu[cč]{2}i/);
     expect(new Set(xml.match(/<g:brand>.*?<\/g:brand>/g))).toEqual(
-      new Set(["<g:brand>Mavi Star</g:brand>"]),
+      new Set(["<g:brand>Luna Star</g:brand>"]),
     );
   });
 
