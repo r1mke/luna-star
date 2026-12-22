@@ -85,8 +85,8 @@ export function MegaMenu({ items, pathname }: { items: NavItem[]; pathname: stri
                     hidden={!isOpen}
                     className="absolute inset-x-0 top-full z-40 border-t border-line bg-white shadow-lg"
                   >
-                    <div className="mx-auto flex max-w-7xl gap-12 px-8 py-8">
-                      <div className="w-56 shrink-0">
+                    <div className="mx-auto flex max-w-7xl gap-10 px-8 py-6">
+                      <div className="w-44 shrink-0">
                         <p className="flex items-center gap-2 font-serif text-3xl font-medium">
                           {item.label}
                           <StarIcon size={12} className="text-gold" />
@@ -99,7 +99,7 @@ export function MegaMenu({ items, pathname }: { items: NavItem[]; pathname: stri
                           Pogledaj sve
                         </Link>
                       </div>
-                      <ul className="grid flex-1 grid-cols-3 gap-x-8">
+                      <ul className="grid grid-cols-[repeat(3,auto)] gap-x-12">
                         {item.children.map((child) => (
                           <li key={child.href}>
                             <Link
