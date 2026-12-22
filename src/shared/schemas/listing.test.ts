@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CATALOG_SORTS,
   DEFAULT_LISTING_QUERY,
+  SEARCH_DEFAULT_SORT,
+  SEARCH_SORTS,
   colorSlug,
   hasListingFilters,
   listingHref,
@@ -105,5 +108,37 @@ describe("colorSlug", () => {
     expect(colorSlug("Bež")).toBe("bez");
     expect(colorSlug("Narandžasta")).toBe("narandzasta");
     expect(colorSlug("  Kraljevsko   plava ")).toBe("kraljevsko-plava");
+  });
+});
+
+describe("search listing (sorts, default sort, own parameters)", () => {
+  const search = { sorts: SEARCH_SORTS, defaultSort: SEARCH_DEFAULT_SORT };
+
+  it("defaults to relevance on search and accepts every search sort", () => {
+    expect(parseListingQuery({}, search).sort).toBe("relevantno");
+    expect(parseListingQuery({ sortiraj: "novo" }, search).sort).toBe("novo");
+    expect(parseListingQuery({ sortiraj: "cijena-rastuce" }, search).sort).toBe("cijena-rastuce");
+  });
+
+  it("does not offer relevance on catalog listings", () => {
+    expect(parseListingQuery({ sortiraj: "relevantno" }).sort).toBe("novo");
+    expect(CATALOG_SORTS).not.toContain("relevantno");
+  });
+
+  it("keeps the page's own parameters first and omits the page's default sort", () => {
+    const base = "/pretraga?q=crna+majica&kategorija=zene";
+    expect(listingHref(base, { sort: "relevantno", page: 1 }, SEARCH_DEFAULT_SORT)).toBe(base);
+    expect(listingHref(base, { sort: "novo", sizes: ["M"], page: 2 }, SEARCH_DEFAULT_SORT)).toBe(
+      `${base}&velicina=M&sortiraj=novo&stranica=2`,
+    );
+    expect(listingHref("/akcija", { sort: "novo" })).toBe("/akcija");
+  });
+
+  it("round-trips a search URL through the parser", () => {
+    const query = { ...DEFAULT_LISTING_QUERY, colors: ["crna"], sort: "novo" as const, page: 3 };
+    const href = listingHref("/pretraga?q=jakna", query, SEARCH_DEFAULT_SORT);
+    const params = Object.fromEntries(new URL(href, "https://x.test").searchParams);
+    expect(params.q).toBe("jakna");
+    expect(parseListingQuery(params, search)).toEqual(query);
   });
 });

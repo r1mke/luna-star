@@ -3,15 +3,33 @@
  * building links. Kept free of zod because it is part of every shop page's
  * JavaScript; parsing an incoming URL is in schemas/listing.ts.
  */
-export const LISTING_SORTS = ["novo", "cijena-rastuce", "cijena-opadajuce", "popularno"] as const;
+export const LISTING_SORTS = [
+  "novo",
+  "cijena-rastuce",
+  "cijena-opadajuce",
+  "popularno",
+  "relevantno",
+] as const;
 export type ListingSort = (typeof LISTING_SORTS)[number];
 export const DEFAULT_LISTING_SORT: ListingSort = "novo";
+
+/** Sorts offered on category, /akcija and /novo ("relevantno" needs a search query). */
+export const CATALOG_SORTS: readonly ListingSort[] = [
+  "novo",
+  "cijena-rastuce",
+  "cijena-opadajuce",
+  "popularno",
+];
+/** Search results: best match first by default. */
+export const SEARCH_SORTS: readonly ListingSort[] = ["relevantno", ...CATALOG_SORTS];
+export const SEARCH_DEFAULT_SORT: ListingSort = "relevantno";
 
 export const LISTING_SORT_LABELS: Record<ListingSort, string> = {
   novo: "Najnovije",
   "cijena-rastuce": "Cijena: niža → viša",
   "cijena-opadajuce": "Cijena: viša → niža",
   popularno: "Popularno",
+  relevantno: "Najrelevantnije",
 };
 
 export const LISTING_PAGE_SIZE = 24;
@@ -58,9 +76,13 @@ export const DEFAULT_LISTING_QUERY: ListingQuery = {
 
 /**
  * Serializes a query to URL params, omitting defaults so URLs stay short and
- * canonical (`?velicina=M&velicina=L&sortiraj=cijena-rastuce`).
+ * canonical (`?velicina=M&velicina=L&sortiraj=cijena-rastuce`). `defaultSort`
+ * is the sort the page uses when the URL names none.
  */
-export function listingSearchParams(query: Partial<ListingQuery>): URLSearchParams {
+export function listingSearchParams(
+  query: Partial<ListingQuery>,
+  defaultSort: ListingSort = DEFAULT_LISTING_SORT,
+): URLSearchParams {
   const p = LISTING_PARAMS;
   const out = new URLSearchParams();
   for (const size of query.sizes ?? []) out.append(p.size, size);
@@ -69,15 +91,25 @@ export function listingSearchParams(query: Partial<ListingQuery>): URLSearchPara
   if (query.priceMax != null) out.set(p.priceMax, String(Math.ceil(query.priceMax / 100)));
   if (query.onSale) out.set(p.onSale, "1");
   if (query.inStock) out.set(p.inStock, "1");
-  if (query.sort && query.sort !== DEFAULT_LISTING_SORT) out.set(p.sort, query.sort);
+  if (query.sort && query.sort !== defaultSort) out.set(p.sort, query.sort);
   if (query.page && query.page > 1) out.set(p.page, String(query.page));
   return out;
 }
 
-/** `path` + serialized query (no trailing `?` when empty). */
-export function listingHref(path: string, query: Partial<ListingQuery>): string {
-  const qs = listingSearchParams(query).toString();
-  return qs ? `${path}?${qs}` : path;
+/**
+ * `path` + serialized query (no trailing `?` when empty). `path` may carry its
+ * own parameters (`/pretraga?q=majica`); they are kept first.
+ */
+export function listingHref(
+  path: string,
+  query: Partial<ListingQuery>,
+  defaultSort?: ListingSort,
+): string {
+  const [pathname, own = ""] = path.split("?", 2);
+  const params = new URLSearchParams(own);
+  for (const [key, value] of listingSearchParams(query, defaultSort)) params.append(key, value);
+  const qs = params.toString();
+  return qs ? `${pathname}?${qs}` : pathname!;
 }
 
 /** Whether any filter (not sort/page) is set. */

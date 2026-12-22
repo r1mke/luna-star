@@ -5,10 +5,11 @@ import { cn, Skeleton } from "@/components/ui";
 import type { ListProductsResult } from "@/server/catalog/listing";
 import { formatKM } from "@/shared/format";
 import {
-  DEFAULT_LISTING_QUERY,
+  CATALOG_SORTS,
   hasListingFilters,
   listingHref,
   type ListingQuery,
+  type ListingSort,
 } from "@/shared/schemas/listing";
 
 import { FilterSheet } from "./filter-sheet";
@@ -91,15 +92,17 @@ function ActiveFilters({
   basePath,
   query,
   colorNames,
+  defaultSort,
 }: {
   basePath: string;
   query: ListingQuery;
   colorNames: Record<string, string>;
+  defaultSort?: ListingSort;
 }) {
   if (!hasListingFilters(query)) return null;
   const chips: { label: string; href: string }[] = [];
   const without = (patch: Partial<ListingQuery>) =>
-    listingHref(basePath, { ...query, ...patch, page: 1 });
+    listingHref(basePath, { ...query, ...patch, page: 1 }, defaultSort);
   for (const size of query.sizes)
     chips.push({
       label: `Veličina ${size}`,
@@ -140,7 +143,7 @@ function ActiveFilters({
         </Link>
       ))}
       <Link
-        href={listingHref(basePath, { sort: query.sort })}
+        href={listingHref(basePath, { sort: query.sort }, defaultSort)}
         scroll={false}
         className="inline-flex min-h-11 items-center px-2 text-[13px] font-semibold underline underline-offset-4"
       >
@@ -160,19 +163,27 @@ function countFilters(query: ListingQuery): number {
   );
 }
 
-/** Filters (sidebar / bottom sheet), toolbar, active chips, grid and pagination. */
+/**
+ * Filters (sidebar / bottom sheet), toolbar, active chips, grid and pagination.
+ * `basePath` may carry the page's own parameters (`/pretraga?q=…`); `sorts`
+ * and `defaultSort` are the sort options of the page.
+ */
 export function ListingBody({
   basePath,
   query,
   result,
   showSaleFilter = true,
   emptyMessage = "Trenutno nema artikala u ovoj kategoriji.",
+  sorts = CATALOG_SORTS,
+  defaultSort,
 }: {
   basePath: string;
   query: ListingQuery;
   result: ListProductsResult;
   showSaleFilter?: boolean;
   emptyMessage?: string;
+  sorts?: readonly ListingSort[];
+  defaultSort?: ListingSort;
 }) {
   const filters = (
     <ListingFilters
@@ -180,6 +191,7 @@ export function ListingBody({
       query={query}
       facets={result.facets}
       showSaleFilter={showSaleFilter}
+      defaultSort={defaultSort}
     />
   );
   return (
@@ -199,12 +211,13 @@ export function ListingBody({
           <p className="text-sm text-muted" role="status" data-testid="result-count">
             {result.total} {articlesWord(result.total)}
           </p>
-          <SortSelect basePath={basePath} query={query} />
+          <SortSelect basePath={basePath} query={query} sorts={sorts} defaultSort={defaultSort} />
         </div>
         <ActiveFilters
           basePath={basePath}
           query={query}
           colorNames={Object.fromEntries(result.facets.colors.map((c) => [c.slug, c.name]))}
+          defaultSort={defaultSort}
         />
         {result.items.length > 0 ? (
           <ProductGrid products={result.items} layout="sidebar" eager={4} />
@@ -214,7 +227,7 @@ export function ListingBody({
             action={
               hasListingFilters(query) ? (
                 <Link
-                  href={listingHref(basePath, DEFAULT_LISTING_QUERY)}
+                  href={listingHref(basePath, {}, defaultSort)}
                   className="mt-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
                 >
                   Očisti filtere
@@ -235,6 +248,7 @@ export function ListingBody({
           query={query}
           page={result.page}
           pageCount={result.pageCount}
+          defaultSort={defaultSort}
         />
       </section>
     </div>
@@ -246,6 +260,27 @@ function EmptyResults({ message, action }: { message: string; action: ReactNode 
     <div className="bg-cream px-6 py-16 text-center">
       <p className="font-serif text-2xl font-medium">{message}</p>
       {action}
+    </div>
+  );
+}
+
+/** Skeleton matching ListingBody alone (sidebar, toolbar, grid). */
+export function ListingBodySkeleton() {
+  return (
+    <div className={cn(container, "flex flex-col gap-6 pt-8 pb-16 lg:flex-row lg:gap-10")}>
+      <Skeleton className="h-12 w-full lg:hidden" />
+      <div className="hidden w-60 shrink-0 flex-col gap-7 lg:flex">
+        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-20 w-full" />
+        <Skeleton className="h-28 w-full" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="mb-5 flex items-center justify-between">
+          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-11 w-52" />
+        </div>
+        <ProductGridSkeleton count={8} layout="sidebar" />
+      </div>
     </div>
   );
 }
@@ -266,21 +301,7 @@ export function ListingSkeleton({ withChips = false }: { withChips?: boolean }) 
           </div>
         )}
       </div>
-      <div className={cn(container, "flex flex-col gap-6 pt-8 pb-16 lg:flex-row lg:gap-10")}>
-        <Skeleton className="h-12 w-full lg:hidden" />
-        <div className="hidden w-60 shrink-0 flex-col gap-7 lg:flex">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-28 w-full" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="mb-5 flex items-center justify-between">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-11 w-52" />
-          </div>
-          <ProductGridSkeleton count={8} layout="sidebar" />
-        </div>
-      </div>
+      <ListingBodySkeleton />
     </div>
   );
 }

@@ -65,6 +65,11 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 - Originalni logo butika više se ne koristi. Novi znak: četverokraka zvijezda čiji gornji krak prelazi u kuku vješalice, natpis velikim slovima (Cormorant Garamond), iste boje.
 - Vektorski fajlovi u `public/brand/`, komponenta `Logo`; zamijenjeni zaglavlje, podnožje, admin, ikonica i slika za dijeljenje.
 
+### 2026-12-22: filteri i sortiranje na pretrazi
+- Pretraga koristi iste filtere, sortiranje i stranice kao kategorije (veličina, boja, cijena, akcija, dostupno), nad svim pogođenim proizvodima (do 500).
+- Novo sortiranje „Najrelevantnije” (zadano samo na pretrazi) i brzi izbor glavne kategorije s brojem pogodaka (`?kategorija=`).
+- `listingHref` čuva parametre stranice (`/pretraga?q=…`); unit, integracijski i E2E testovi dodani.
+
 ### 2026-12-21: izmišljeni podaci (portfolio)
 - Naziv Luna Star u kodu, seedu, e-mailovima, metapodacima i logu; adresa i telefon izmišljeni, Facebook link uklonjen, karta bez oznake.
 - Demo traka u zaglavlju i napomena u podnožju i e-mailovima. Grad Kakanj i dostavna zona ostaju.

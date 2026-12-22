@@ -5,7 +5,7 @@ import { useId, useOptimistic, useState, useTransition, type FormEvent } from "r
 
 import { cn } from "@/components/ui";
 import type { ListingFacets } from "@/server/catalog/listing";
-import { listingHref, type ListingQuery } from "@/shared/listing-query";
+import { listingHref, type ListingQuery, type ListingSort } from "@/shared/listing-query";
 
 const groupTitle = "mb-3 text-[13px] font-bold tracking-[0.1em] uppercase";
 
@@ -18,11 +18,13 @@ export function ListingFilters({
   query: serverQuery,
   facets,
   showSaleFilter = true,
+  defaultSort,
 }: {
   basePath: string;
   query: ListingQuery;
   facets: ListingFacets;
   showSaleFilter?: boolean;
+  defaultSort?: ListingSort;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -33,7 +35,9 @@ export function ListingFilters({
   const go = (patch: Partial<ListingQuery>) => {
     startTransition(() => {
       setQuery({ ...query, ...patch, page: 1 });
-      router.push(listingHref(basePath, { ...query, ...patch, page: 1 }), { scroll: false });
+      router.push(listingHref(basePath, { ...query, ...patch, page: 1 }, defaultSort), {
+        scroll: false,
+      });
     });
   };
   const toggle = (list: string[], value: string) =>

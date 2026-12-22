@@ -74,6 +74,27 @@ export function descendantIds(node: CategoryNode): string[] {
   return [node.id, ...node.children.flatMap(descendantIds)];
 }
 
+/**
+ * Top-level categories with how many of the given products (by their
+ * category id) fall under each, in navigation order; empty ones are left out.
+ * Products in hidden categories are not counted.
+ */
+export function countByRootCategory(
+  tree: CategoryTree,
+  productCategoryIds: readonly string[],
+): { slug: string; name: string; count: number }[] {
+  const rootOf = new Map<string, CategoryNode>();
+  for (const root of tree.roots) for (const id of descendantIds(root)) rootOf.set(id, root);
+  const counts = new Map<CategoryNode, number>();
+  for (const id of productCategoryIds) {
+    const root = rootOf.get(id);
+    if (root) counts.set(root, (counts.get(root) ?? 0) + 1);
+  }
+  return tree.roots
+    .filter((root) => counts.has(root))
+    .map((root) => ({ slug: root.slug, name: root.name, count: counts.get(root)! }));
+}
+
 /** Path from the root to the node (inclusive), e.g. [Žene, Haljine]. */
 export function categoryPath(tree: CategoryTree, slug: string): CategoryNode[] {
   const target = tree.bySlug[slug];

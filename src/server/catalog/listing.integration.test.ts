@@ -196,4 +196,44 @@ describe.skipIf(!reachable)("listProducts", () => {
     const manual = await getProductCards({ source: "manual", productIds: [], limit: 4 }, NOW);
     expect(manual).toEqual([]);
   });
+
+  it("search matches: rank order, filters, category and drafts", async () => {
+    const ids = Object.fromEntries(
+      (await db.product.findMany({ select: { id: true, slug: true } })).map((p) => [p.slug, p.id]),
+    );
+    const ranked = ["muska", "haljina", "draft", "dukserica"].map((s) => ids[s]!);
+    const relevant = await listProducts({ productIds: ranked, sort: "relevantno", now: NOW });
+    expect(slugs(relevant)).toEqual(["muska", "haljina", "dukserica"]);
+    expect(relevant?.total).toBe(3);
+
+    // Same matches in another order share the cache entry but keep their own rank.
+    const reversed = await listProducts({
+      productIds: [...ranked].reverse(),
+      sort: "relevantno",
+      now: NOW,
+    });
+    expect(slugs(reversed)).toEqual(["dukserica", "haljina", "muska"]);
+
+    expect(
+      slugs(
+        await listProducts({
+          productIds: ranked,
+          categorySlug: "zene",
+          sort: "relevantno",
+          now: NOW,
+        }),
+      ),
+    ).toEqual(["haljina", "dukserica"]);
+    expect(
+      slugs(
+        await listProducts({
+          productIds: ranked,
+          colors: ["crna"],
+          sort: "cijena-rastuce",
+          now: NOW,
+        }),
+      ),
+    ).toEqual(["muska", "dukserica"]);
+    expect(slugs(await listProducts({ productIds: [], now: NOW }))).toEqual([]);
+  });
 });

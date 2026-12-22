@@ -8,6 +8,30 @@ test.describe("search", () => {
     await expect(page.getByRole("link", { name: /Pleteni džemper/ })).toBeVisible();
   });
 
+  test("results can be narrowed by category and sorted; the query stays in the URL", async ({
+    page,
+  }) => {
+    await page.goto("/pretraga?q=majica");
+    const sort = page.getByLabel("Sortiraj:");
+    await expect(sort).toHaveValue("relevantno");
+    const total = Number((await page.getByTestId("result-count").innerText()).match(/\d+/)?.[0]);
+    expect(total).toBeGreaterThan(1);
+
+    const chips = page.getByRole("navigation", { name: "Kategorije rezultata" });
+    await expect(chips.getByRole("link", { name: /^Sve/ })).toHaveAttribute("aria-current", "page");
+    await chips.getByRole("link", { name: /^Djeca/ }).click();
+    await expect(page).toHaveURL(/\/pretraga\?q=majica&kategorija=djeca$/);
+    await expect(chips.getByRole("link", { name: /^Djeca/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(page.getByTestId("result-count")).toHaveText(/^1 /);
+
+    await page.getByLabel("Sortiraj:").selectOption("cijena-rastuce");
+    await expect(page).toHaveURL(/q=majica&kategorija=djeca&sortiraj=cijena-rastuce$/);
+    await expect(page.getByRole("link", { name: /Dječija pamučna majica/ }).first()).toBeVisible();
+  });
+
   test("results page is noindex", async ({ page }) => {
     await page.goto("/pretraga?q=majica");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);

@@ -8,6 +8,8 @@ import { CACHE_TAGS } from "@/server/cache-tags";
 import { db } from "@/server/db";
 import { getPricingContext } from "@/server/pricing/context";
 
+import { countByRootCategory } from "./category-tree";
+import { getCategoryTree } from "./navigation";
 import { buildCardView, type ProductCardRow, type ProductCardView } from "./product-view";
 
 /**
@@ -26,7 +28,10 @@ import { buildCardView, type ProductCardRow, type ProductCardView } from "./prod
  * are additionally restricted to [a-z0-9].
  */
 
+/** Suggestions while typing. */
 export const SEARCH_RESULTS_LIMIT = 48;
+/** Matches the results page filters, sorts and pages through. */
+export const SEARCH_MATCHES_LIMIT = 500;
 
 /** Same folding as `foldSearchText` for the letters that matter in Bosnian. */
 function folded(column: Prisma.Sql): Prisma.Sql {
@@ -44,7 +49,7 @@ export async function searchProductIds(
 ): Promise<string[]> {
   const tsquery = toPrefixTsQuery(tokens);
   if (tsquery === null) return [];
-  const safeLimit = Math.max(1, Math.min(Math.trunc(limit), SEARCH_RESULTS_LIMIT));
+  const safeLimit = Math.max(1, Math.min(Math.trunc(limit), SEARCH_MATCHES_LIMIT));
 
   const ranked = await db.$queryRaw<{ id: string }[]>`
     SELECT p."id"
@@ -105,6 +110,43 @@ export async function searchProducts(
   if (tokens.length === 0) return [];
   const [rows, ctx] = await Promise.all([cachedSearchRows(tokens, limit), getPricingContext()]);
   return rows.map((r) => buildCardView(r, ctx, now));
+}
+
+async function cachedMatchIds(tokens: string[]): Promise<string[]> {
+  "use cache";
+  cacheTag(CACHE_TAGS.products);
+  cacheLife("minutes");
+  return searchProductIds(tokens, SEARCH_MATCHES_LIMIT);
+}
+
+/**
+ * Ids of every product matching the query, best match first (up to
+ * SEARCH_MATCHES_LIMIT). The query must already be validated with `searchQuerySchema`.
+ */
+export async function searchMatchIds(query: string): Promise<string[]> {
+  const tokens = searchTokens(query);
+  return tokens.length === 0 ? [] : cachedMatchIds(tokens);
+}
+
+/** How many of the matches fall under each top-level category (quick filter). */
+export async function searchCategoryCounts(
+  ids: readonly string[],
+): Promise<{ slug: string; name: string; count: number }[]> {
+  "use cache";
+  cacheTag(CACHE_TAGS.products, CACHE_TAGS.categories);
+  cacheLife("minutes");
+  if (ids.length === 0) return [];
+  const [tree, rows] = await Promise.all([
+    getCategoryTree(),
+    db.product.findMany({
+      where: { id: { in: [...ids] }, status: "PUBLISHED" },
+      select: { categoryId: true },
+    }),
+  ]);
+  return countByRootCategory(
+    tree,
+    rows.map((r) => r.categoryId),
+  );
 }
 
 /** Top-level visible categories, suggested when a search finds nothing. */

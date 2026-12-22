@@ -146,6 +146,11 @@ export type ListProductsInput = Partial<ListingQuery> & {
   categorySlug?: string;
   /** Only products flagged "Novo". */
   isNew?: boolean;
+  /**
+   * Only these products (search matches), best first; sort "relevantno"
+   * keeps this order.
+   */
+  productIds?: readonly string[];
   /** Override for tests; defaults to the current time. */
   now?: Date;
   pageSize?: number;
@@ -183,7 +188,8 @@ export async function listProducts(input: ListProductsInput): Promise<ListProduc
     categoryIds,
     isNew: input.isNew ?? false,
     featured: false,
-    productIds: null,
+    // Sorted so the same matches share one cache entry; the rank is restored below.
+    productIds: input.productIds ? [...input.productIds].sort() : null,
     sizes: [],
     colorIds: [],
     inStock: false,
@@ -205,9 +211,9 @@ export async function listProducts(input: ListProductsInput): Promise<ListProduc
     needsNarrowing ? loadCandidates(narrowed) : null,
   ]);
 
-  const pricedBase = priceRows(baseRows, ctx, now);
+  const pricedBase = priceRows(inRankOrder(baseRows, input.productIds), ctx, now);
   const facetSource = query.onSale ? pricedBase.filter((p) => isOnSale(p.price)) : pricedBase;
-  const priced = rows ? priceRows(rows, ctx, now) : pricedBase;
+  const priced = rows ? priceRows(inRankOrder(rows, input.productIds), ctx, now) : pricedBase;
 
   return {
     ...buildListingPage(priced, {
@@ -221,6 +227,13 @@ export async function listProducts(input: ListProductsInput): Promise<ListProduc
     }),
     facets: buildFacets(facetSource),
   };
+}
+
+/** Rows in the order of `rankedIds` (unchanged without it). */
+function inRankOrder(rows: ListingRow[], rankedIds: readonly string[] | undefined): ListingRow[] {
+  if (!rankedIds) return rows;
+  const rank = new Map(rankedIds.map((id, i) => [id, i]));
+  return [...rows].sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
 }
 
 export type ProductGridSource =
