@@ -3,7 +3,13 @@
  * price, pagination math. The caller prices the items for `now` first.
  */
 
-export type ListingSortKey = "novo" | "cijena-rastuce" | "cijena-opadajuce" | "popularno";
+export type ListingSortKey =
+  | "novo"
+  | "cijena-rastuce"
+  | "cijena-opadajuce"
+  | "popularno"
+  /** Keeps the given order (search rank). */
+  | "relevantno";
 
 export interface ListingItem {
   id: string;
@@ -44,6 +50,8 @@ export function sortListing<T extends ListingItem>(items: readonly T[], sort: Li
       return copy.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || newestFirst(a, b));
     case "novo":
       return copy.sort(newestFirst);
+    case "relevantno":
+      return copy;
   }
 }
 

@@ -47,6 +47,10 @@ describe("sortListing", () => {
     expect(sortListing(items, "cijena-opadajuce").map((i) => i.id)).toEqual(["c", "a", "d", "b"]);
   });
 
+  it("relevantno keeps the given (search rank) order", () => {
+    expect(sortListing(items, "relevantno").map((i) => i.id)).toEqual(items.map((i) => i.id));
+  });
+
   it("popularno: featured first, then newest", () => {
     expect(sortListing(items, "popularno").map((i) => i.id)).toEqual(["c", "d", "b", "a"]);
   });

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { cn } from "@/components/ui";
 import { paginationWindow } from "@/domain/listing-filters";
-import { listingHref, type ListingQuery } from "@/shared/listing-query";
+import { listingHref, type ListingQuery, type ListingSort } from "@/shared/listing-query";
 
 const cell = "flex h-11 min-w-11 items-center justify-center px-3 text-sm font-semibold";
 
@@ -12,14 +12,16 @@ export function Pagination({
   query,
   page,
   pageCount,
+  defaultSort,
 }: {
   basePath: string;
   query: ListingQuery;
   page: number;
   pageCount: number;
+  defaultSort?: ListingSort;
 }) {
   if (pageCount <= 1) return null;
-  const href = (n: number) => listingHref(basePath, { ...query, page: n });
+  const href = (n: number) => listingHref(basePath, { ...query, page: n }, defaultSort);
   return (
     <nav aria-label="Stranice" className="mt-12 flex flex-wrap justify-center gap-2">
       {page > 1 && (

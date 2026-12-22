@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { buildCategoryTree, categoryPath, descendantIds, type CategoryRow } from "./category-tree";
+import {
+  buildCategoryTree,
+  categoryPath,
+  countByRootCategory,
+  descendantIds,
+  type CategoryRow,
+} from "./category-tree";
 
 const cat = (id: string, parentId: string | null, position = 0, isVisible = true): CategoryRow => ({
   id,
@@ -55,5 +61,24 @@ describe("buildCategoryTree", () => {
   it("survives cycles and orphans", () => {
     const t = buildCategoryTree([cat("a", "b"), cat("b", "a"), cat("orphan", "missing")]);
     expect(t.roots.map((r) => r.slug)).toEqual(["orphan"]);
+  });
+});
+
+describe("countByRootCategory", () => {
+  const tree = buildCategoryTree(rows);
+
+  it("counts products under each top-level category in navigation order", () => {
+    const ids = ["zene-jakne-zimske", "muskarci", "zene-haljine", "zene", "muskarci"];
+    expect(countByRootCategory(tree, ids)).toEqual([
+      { slug: "zene", name: "ZENE", count: 3 },
+      { slug: "muskarci", name: "MUSKARCI", count: 2 },
+    ]);
+  });
+
+  it("skips hidden and unknown categories and empty roots", () => {
+    expect(countByRootCategory(tree, ["skriveno-dijete", "zene-skriveno", "nema"])).toEqual([]);
+    expect(countByRootCategory(tree, ["zene-jakne"])).toEqual([
+      { slug: "zene", name: "ZENE", count: 1 },
+    ]);
   });
 });

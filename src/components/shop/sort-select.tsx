@@ -4,14 +4,24 @@ import { useRouter } from "next/navigation";
 import { useId, useTransition } from "react";
 
 import {
-  LISTING_SORTS,
+  CATALOG_SORTS,
   LISTING_SORT_LABELS,
   listingHref,
   type ListingQuery,
   type ListingSort,
 } from "@/shared/listing-query";
 
-export function SortSelect({ basePath, query }: { basePath: string; query: ListingQuery }) {
+export function SortSelect({
+  basePath,
+  query,
+  sorts = CATALOG_SORTS,
+  defaultSort,
+}: {
+  basePath: string;
+  query: ListingQuery;
+  sorts?: readonly ListingSort[];
+  defaultSort?: ListingSort;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const id = useId();
@@ -25,14 +35,18 @@ export function SortSelect({ basePath, query }: { basePath: string; query: Listi
         onChange={(e) =>
           startTransition(() =>
             router.push(
-              listingHref(basePath, { ...query, sort: e.target.value as ListingSort, page: 1 }),
+              listingHref(
+                basePath,
+                { ...query, sort: e.target.value as ListingSort, page: 1 },
+                defaultSort,
+              ),
               { scroll: false },
             ),
           )
         }
         className="h-11 border border-[#D9D3C9] bg-white px-3 text-sm text-navy"
       >
-        {LISTING_SORTS.map((sort) => (
+        {sorts.map((sort) => (
           <option key={sort} value={sort}>
             {LISTING_SORT_LABELS[sort]}
           </option>

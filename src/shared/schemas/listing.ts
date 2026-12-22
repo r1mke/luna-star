@@ -7,12 +7,13 @@
  */
 import { LIMITS } from "@/shared/limits";
 import {
+  CATALOG_SORTS,
   DEFAULT_LISTING_SORT,
   LISTING_MAX_FILTER_VALUES,
   LISTING_MAX_PAGE,
   LISTING_PARAMS,
-  LISTING_SORTS,
   type ListingQuery,
+  type ListingSort,
 } from "@/shared/listing-query";
 import { z } from "@/shared/validation/messages";
 
@@ -57,8 +58,18 @@ function single<T>(value: string | string[] | undefined, schema: z.ZodType<T>): 
   return parsed.success ? parsed.data : undefined;
 }
 
-/** Parses Next.js `searchParams` into a valid listing query; invalid parts fall back to defaults. */
-export function parseListingQuery(params: RawSearchParams): ListingQuery {
+/**
+ * Parses Next.js `searchParams` into a valid listing query; invalid parts fall
+ * back to defaults. A sort the page does not offer falls back to `defaultSort`.
+ */
+export function parseListingQuery(
+  params: RawSearchParams,
+  {
+    sorts = CATALOG_SORTS,
+    defaultSort = DEFAULT_LISTING_SORT,
+  }: { sorts?: readonly ListingSort[]; defaultSort?: ListingSort } = {},
+): ListingQuery {
+  const sort = first(params[LISTING_PARAMS.sort]);
   const p = LISTING_PARAMS;
   let priceMin = single(params[p.priceMin], priceKm) ?? null;
   let priceMax = single(params[p.priceMax], priceKm) ?? null;
@@ -72,7 +83,7 @@ export function parseListingQuery(params: RawSearchParams): ListingQuery {
     priceMax: priceMax === null ? null : priceMax * 100,
     onSale: single(params[p.onSale], flagValue) !== undefined,
     inStock: single(params[p.inStock], flagValue) !== undefined,
-    sort: single(params[p.sort], z.enum(LISTING_SORTS)) ?? DEFAULT_LISTING_SORT,
+    sort: sorts.find((s) => s === sort) ?? defaultSort,
     page: single(params[p.page], pageValue) ?? 1,
   };
 }
