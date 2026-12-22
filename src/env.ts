@@ -51,6 +51,9 @@ const serverSchema = z.object({
   ),
   CLOUDINARY_API_KEY: optional(z.string().optional()),
   CLOUDINARY_API_SECRET: optional(z.string().optional()),
+  /** Shared rate limit counters (src/server/rate-limit.ts). Unset: counted per instance in memory. */
+  UPSTASH_REDIS_REST_URL: optional(z.url({ protocol: /^https$/ }).optional()),
+  UPSTASH_REDIS_REST_TOKEN: optional(z.string().optional()),
   /** "true" allows local-disk uploads with a production build (E2E, CI). Ignored on Vercel. */
   LOCAL_UPLOADS: optional(z.enum(["true", "false"]).default("false")),
   /** Set by Vercel ("1") on every build and function. */
@@ -132,6 +135,8 @@ function createEnv(): Env {
     CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
     CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
     CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
+    UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
+    UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
     LOCAL_UPLOADS: process.env.LOCAL_UPLOADS,
     VERCEL: process.env.VERCEL,
   });

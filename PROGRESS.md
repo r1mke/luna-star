@@ -59,6 +59,14 @@ Mockup: https://claude.ai/artifact/15zcoBTW8pW5vPLxZu378F (privatno, vidljivo sa
 
 ## Dnevnik
 
+### 2026-12-21: Faza 7, sigurnost i pristupačnost (prvi dio)
+- Rate limit može dijeliti brojače preko Upstasha; bez ključeva, ili ako Upstash ne radi, broji u memoriji kao do sada. E-mail i IP adrese se šalju samo kao hash. Isprobano samo s lažnim odgovorima, jer nalog još ne postoji.
+- Content-Security-Policy na svim stranicama. `script-src` dozvoljava inline skripte, jer unaprijed generisane stranice ne mogu nositi nonce; skripte, okviri i veze prema drugim sajtovima su blokirani.
+- Novi E2E `quality.spec.ts`: WCAG A/AA (axe), blokiran sadržaj, greške u konzoli i horizontalni skrol na stranicama shopa, naloga i admina, na 3 veličine ekrana.
+- Pregledano: svaka admin akcija i ruta provjerava ulogu.
+- `npm audit`: 3 nalaza, svi u alatu `prisma` za komandnu liniju (paket `effect`), ne u kodu koji poslužuje sajt. Čeka se ispravka u Prismi.
+- **Ostaje za F7:** brzina ≥ 90 na proizvodu i početnoj, Upstash ključevi, opcionalno Sentry.
+
 ### 2026-12-21: Faza 6, SEO, feedovi i brzina
 - `sitemap.xml`, canonical i slika za dijeljenje na svim javnim stranicama; strukturirani podaci za butik (adresa, radno vrijeme), proizvod (cijena u KM, dostupnost, dostava, povrat) i putanju kategorija.
 - Feed za Google Merchant i Meta katalog: `/feed/proizvodi.xml`, jedna stavka po boji i veličini. `brand` je uvijek „Mavi Star”, a artikli sa zabranjenom riječi se izostavljaju.
