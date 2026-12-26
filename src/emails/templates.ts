@@ -1,5 +1,5 @@
 /**
- * Every editable e-mail (docs/01-analiza.md §11.5): default text, allowed
+ * Every editable e-mail: default text, allowed
  * placeholders and rules. Plain data without imports, because the seed, the
  * server and the admin form (browser) all use it.
  *

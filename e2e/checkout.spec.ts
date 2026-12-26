@@ -139,8 +139,8 @@ test.describe("cart and checkout", () => {
 
     await page.getByLabel("Ime i prezime").fill("Amra Test");
     await page.getByLabel("E-mail").fill("e2e@example.com");
-    await page.getByLabel("Telefon").fill("062 888 929");
-    await page.getByLabel("Ulica i broj").fill("Branilaca bb");
+    await page.getByLabel("Telefon").fill("062 555 123");
+    await page.getByLabel("Ulica i broj").fill("Demo ulica 5");
     const city = page.getByRole("combobox", { name: "Grad" });
     await city.fill("kakanj");
     await page.getByRole("option", { name: /Kakanj/ }).click();

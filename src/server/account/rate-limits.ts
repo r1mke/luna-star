@@ -4,7 +4,7 @@ import { rateLimit } from "@/server/rate-limit";
 
 const MIN = 60_000;
 
-/** Per-customer limits of the account actions (CLAUDE.md rule 6). */
+/** Per-customer limits of the account actions. */
 export const ACCOUNT_LIMITS = {
   /** Password-change attempts (guessing the current password). */
   password: { limit: 5, windowMs: 15 * MIN },

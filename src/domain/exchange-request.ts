@@ -1,5 +1,5 @@
 /**
- * Customer side of exchange/return requests (docs/01-analiza.md §9): how many
+ * Customer side of exchange/return requests: how many
  * units of an order line can still be requested, whether a request can be
  * started at all, and which replacement variants are valid. Pure; built on
  * `checkEligibility` so the portal and the service share one set of rules.

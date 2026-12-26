@@ -67,9 +67,6 @@ npm run dev          # http://localhost:3000
 
 `npm run check` runs type checking, linting, formatting, unit tests and the build.
 
-## Documentation (Bosnian)
+## Photos
 
-- [Analysis and specification](docs/01-analiza.md)
-- [Build plan](docs/03-plan-izrade.md)
-- [Progress log](PROGRESS.md)
-- [Test photos and licenses](test-assets/README.md)
+Product photos are from [Unsplash](https://unsplash.com/license). Some colors were made by recoloring the original photo.

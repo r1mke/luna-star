@@ -17,10 +17,6 @@ next-env.d.ts
 # local image uploads (development storage)
 .uploads/
 
-# test-asset tooling
-test-assets/.venv/
-test-assets/masks/
-
 # OS / editor
 .DS_Store
 Thumbs.db
@@ -35,5 +31,7 @@ src/generated/
 blob-report/
 playwright/.cache/
 
-# Claude Code agent worktrees
-.claude/worktrees/
+# AI assistant files (generated or personal)
+.claude/
+CLAUDE.md
+AGENTS.md

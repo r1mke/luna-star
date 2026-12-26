@@ -1,4 +1,4 @@
-/** Order status state machine (docs/01-analiza.md §11.3). */
+/** Order status state machine. */
 import { DomainError } from "./errors";
 import type { OrderStatus } from "./types";
 

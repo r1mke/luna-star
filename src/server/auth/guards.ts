@@ -11,7 +11,7 @@ import { hasAdminAccess, isSessionValid, type Role } from "./policy";
 import { safeRedirect } from "./redirect";
 
 /**
- * Server-side authorization (CLAUDE.md rule 5). See README.md: every admin
+ * Server-side authorization. See README.md: every admin
  * page, server action and route handler calls `requireAdmin()` itself;
  * the proxy and the admin layout are only a first line.
  */
