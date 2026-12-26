@@ -1,4 +1,4 @@
-// Prisma schema for the Mavi Star webshop.
+// Prisma schema for the Luna Star webshop.
 //
 // Conventions
 // - Column lengths (@db.VarChar(n) / @db.Char(n)) MUST match src/shared/limits.ts;
@@ -432,7 +432,7 @@ model User {
   /// Always stored lower-case (CHECK constraint).
   email          String    @unique @db.VarChar(254)
   name           String?   @db.VarChar(80)
-  /// E.164, e.g. +38762888929
+  /// E.164, e.g. +38762555123
   phone          String?   @db.VarChar(20)
   role           UserRole  @default(CUSTOMER)
   passwordHash   String?   @db.VarChar(255)

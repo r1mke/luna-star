@@ -1,5 +1,5 @@
 /**
- * THE central HTML escaper (CLAUDE.md rule 7). Every user-provided value that
+ * THE central HTML escaper. Every user-provided value that
  * goes into e-mail HTML must pass through it. Escaping is not idempotent on
  * purpose: "&lt;" becomes "&amp;lt;", so already-escaped input is shown
  * literally instead of being decoded into markup.

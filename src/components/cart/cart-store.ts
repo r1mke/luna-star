@@ -7,7 +7,7 @@ import { LIMITS } from "@/shared/limits";
 /**
  * Client-side cart: ONLY variant ids and quantities, persisted in
  * localStorage. Prices are never stored here — the server prices the cart on
- * every view (CLAUDE.md rule 1). Shared by the product page ("Dodaj u korpu"),
+ * every view. Shared by the product page ("Dodaj u korpu"),
  * the header badge and the cart/checkout pages.
  */
 export type CartLine = { variantId: string; quantity: number };

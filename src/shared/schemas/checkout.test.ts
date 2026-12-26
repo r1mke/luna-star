@@ -14,8 +14,8 @@ import {
 const valid = {
   fullName: "Amra Hodžić",
   email: "  Amra.Test@Example.COM ",
-  phone: "062 888 929",
-  street: "Branilaca bb",
+  phone: "062 555 123",
+  street: "Demo ulica 5",
   cityId: "city_1",
   note: "",
   acceptTerms: true,
@@ -39,7 +39,7 @@ describe("checkoutFormSchema", () => {
   it("accepts valid data, lower-cases the e-mail and normalizes the phone", () => {
     const out = checkoutFormSchema.parse(valid);
     expect(out.email).toBe("amra.test@example.com");
-    expect(out.phone).toBe("+38762888929");
+    expect(out.phone).toBe("+38762555123");
     expect(out.note).toBeUndefined();
     expect(out.createAccount).toBe(false);
   });

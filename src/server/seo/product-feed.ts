@@ -1,7 +1,7 @@
 /**
  * Pure builder of the product feed (RSS 2.0 with Google's `g:` fields), read
  * by both Google Merchant Center and the Meta catalog. One item per variant.
- * Rows with a banned word are left out completely (CLAUDE.md rule 8).
+ * Rows with a banned word are left out completely.
  */
 import { getProductPriceDisplay } from "@/domain";
 import { bannedWordHits } from "@/domain/banned-words";

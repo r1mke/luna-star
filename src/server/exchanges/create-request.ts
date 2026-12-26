@@ -10,7 +10,7 @@ import { exchangeRequestSchema } from "@/shared/schemas/exchange-request";
 
 import { eligibilityItemSelect, toEligibilityItem } from "./eligibility";
 
-/** 10 requests per customer per hour (CLAUDE.md rule 6). */
+/** 10 requests per customer per hour. */
 export const EXCHANGE_RATE_LIMIT = { limit: 10, windowMs: 60 * 60_000 } as const;
 
 export const CREATE_REQUEST_MESSAGES = {

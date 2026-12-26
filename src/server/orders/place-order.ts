@@ -17,7 +17,7 @@ import { formatOrderNumber, nextOrderNumber } from "./order-number";
 import { verifyOrderToken } from "./order-token";
 import { loadShippingSettings, priceCartLines } from "./price-cart";
 
-/** 5 orders per IP per 10 minutes (CLAUDE.md rule 6). */
+/** 5 orders per IP per 10 minutes. */
 export const ORDER_RATE_LIMIT = { limit: 5, windowMs: 10 * 60_000 } as const;
 
 export const PLACE_ORDER_MESSAGES = {

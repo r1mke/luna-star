@@ -16,7 +16,7 @@ import { REFUND_METHOD_LABELS } from "@/shared/schemas/admin-orders";
 import { trackingLink } from "@/shared/tracking";
 
 /**
- * Domain events → customer and staff e-mails (docs/01-analiza.md §11.5).
+ * Domain events → customer and staff e-mails.
  *
  * Rules for callers:
  * - Call AFTER the database transaction has committed (never inside it), and

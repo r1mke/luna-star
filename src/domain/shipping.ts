@@ -12,7 +12,7 @@ export interface ShippingSettings {
   freeShippingThreshold: number | null;
 }
 
-/** Placeholder defaults (docs/01-analiza.md §8, §10): Kakanj free, rest of BiH 10 KM. */
+/** Placeholder defaults: Kakanj free, rest of BiH 10 KM. */
 export const DEFAULT_SHIPPING_SETTINGS: ShippingSettings = {
   kakanjFee: 0,
   bihFee: 1000,

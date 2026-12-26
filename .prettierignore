@@ -8,9 +8,6 @@ src/generated/
 prisma/migrations/
 package-lock.json
 docs/
-logo/
-test-assets/
-PROGRESS.md
 CLAUDE.md
 AGENTS.md
 README.md

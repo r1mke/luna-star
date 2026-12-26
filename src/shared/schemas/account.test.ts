@@ -14,9 +14,9 @@ import { EXCHANGE_REQUEST_MESSAGES, exchangeRequestSchema } from "./exchange-req
 
 describe("profileSchema", () => {
   it("normalizes the phone and treats an empty one as not provided", () => {
-    expect(profileSchema.parse({ name: " Amra ", phone: "062 888 929" })).toEqual({
+    expect(profileSchema.parse({ name: " Amra ", phone: "062 555 123" })).toEqual({
       name: "Amra",
-      phone: "+38762888929",
+      phone: "+38762555123",
     });
     expect(profileSchema.parse({ name: "Amra", phone: " " }).phone).toBeUndefined();
   });
@@ -51,7 +51,7 @@ describe("changePasswordSchema", () => {
 });
 
 describe("addressSchema", () => {
-  const valid = { fullName: "Amra", phone: "062888929", street: "Branilaca bb", cityId: "c1" };
+  const valid = { fullName: "Amra", phone: "062555123", street: "Demo ulica 5", cityId: "c1" };
   it("defaults isDefault to false", () => {
     expect(addressSchema.parse(valid).isDefault).toBe(false);
   });

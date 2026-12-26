@@ -1,4 +1,4 @@
-/** Exchange / return requests (docs/01-analiza.md §9, §11.3, §11.4). */
+/** Exchange / return requests. */
 import { DomainError } from "./errors";
 import { assertAmount, assertQuantity } from "./money";
 import { MS_PER_DAY } from "./time";

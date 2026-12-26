@@ -1,8 +1,7 @@
 /**
- * Brand-name guard (docs/01-analiza.md §10): products are not original branded
- * goods, so banned words may never be published. Matching ignores case,
- * diacritics and punctuation and respects word boundaries: "GUČČI", "Louis-Vuitton"
- * match, "lv" does not match inside "svilva".
+ * Brand-name guard: texts with a protected brand name may never be published.
+ * Matching ignores case, diacritics and punctuation and respects word
+ * boundaries: "GUČČI", "Louis-Vuitton" match, "lv" does not match inside "svilva".
  */
 import { foldSearchText } from "./search-text";
 

@@ -24,7 +24,7 @@ export async function ProductJsonLd({
     absoluteUrl,
   );
   const data = productJsonLd(product, settings, absoluteUrl);
-  // CLAUDE.md rule 8: publishing already refuses banned words, but the list can grow later.
+  // Publishing already refuses banned words, but the list can grow later.
   const text = JSON.stringify([data, breadcrumb]);
   if (findBannedWords(text, await getBannedWords()).length > 0) return null;
   return (

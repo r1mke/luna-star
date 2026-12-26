@@ -27,15 +27,15 @@ export const personNameSchema = z
 /**
  * BiH phone numbers.
  *
- * Accepts national (`062 888 929`, `033/123-456`) and international
- * (`+387 62 888 929`, `00387 62 888 929`) notation; spaces, dashes, slashes,
+ * Accepts national (`062 555 123`, `033/123-456`) and international
+ * (`+387 62 555 123`, `00387 62 555 123`) notation; spaces, dashes, slashes,
  * dots and parentheses are ignored.
  *
  * Valid national significant numbers (without leading 0):
- * - mobile:   6X + 6–7 digits   (e.g. 62 888 929, 60 123 4567)
+ * - mobile:   6X + 6–7 digits   (e.g. 62 555 123, 60 123 4567)
  * - landline: 3X / 49 / 5X + 6 digits (e.g. 33 123 456, 49 123 456, 51 123 456)
  *
- * Returns the E.164 form (`+38762888929`) or `null` if invalid.
+ * Returns the E.164 form (`+38762555123`) or `null` if invalid.
  */
 export function normalizeBaPhone(input: string): string | null {
   const compact = input.replace(/[\s\-/.()]/g, "");

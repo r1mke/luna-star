@@ -1,5 +1,5 @@
 /**
- * The database is the last line of defence (CLAUDE.md rule 2): it must reject
+ * The database is the last line of defence: it must reject
  * invalid rows even when the application is bypassed. Numeric CHECK bounds are
  * probed at the exact boundaries taken from limits.ts, so this file is also the
  * consistency test between limits.ts and the hand-written CHECK constraints.

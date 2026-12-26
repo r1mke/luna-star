@@ -1,5 +1,5 @@
 /**
- * Test catalog (dev/preview): 11 products from test-assets/products/manifest.json
+ * Test catalog (dev/preview): 11 products from catalog-manifest.json
  * with images in public/test-products/, variants with deterministic stock,
  * three discounts and one bundle. Create-if-missing only.
  */
@@ -227,7 +227,7 @@ export function seedStock(sku: string): number {
 export const TUESDAY_DISCOUNT_LABEL = "Akcija utorkom";
 
 function readManifest(root: string): ManifestProduct[] {
-  const file = path.join(root, "test-assets", "products", "manifest.json");
+  const file = path.join(root, "prisma", "seed", "catalog-manifest.json");
   return JSON.parse(readFileSync(file, "utf8")) as ManifestProduct[];
 }
 

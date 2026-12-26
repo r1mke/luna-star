@@ -11,7 +11,7 @@ export type AuthFormState = {
 
 export const IDLE: AuthFormState = { status: "idle" };
 
-/** Bosnian user-facing messages. Generic on purpose (CLAUDE.md rule 6). */
+/** Bosnian user-facing messages. Generic on purpose. */
 export const AUTH_TEXT = {
   invalidLogin: "Pogrešan e-mail ili lozinka.",
   rateLimited: "Previše pokušaja. Pokušajte ponovo za nekoliko minuta.",

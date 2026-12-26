@@ -2,7 +2,7 @@ import "server-only";
 
 import { rateLimit } from "@/server/rate-limit";
 
-/** Auth rate limits (CLAUDE.md rule 6). Keys never contain passwords. */
+/** Auth rate limits. Keys never contain passwords. */
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 

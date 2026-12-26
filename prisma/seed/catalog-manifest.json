@@ -1,0 +1,344 @@
+[
+  {
+    "id": "m-majica-basic",
+    "name": "Basic pamučna majica",
+    "category": "muskarci/majice",
+    "price_km": 19.9,
+    "variants": [
+      {
+        "color": "Bijela",
+        "hex": null,
+        "file": "bijela.jpg",
+        "source": "https://unsplash.com/photos/a-white-shirt-on-a-white-background-4rUYuwJ2vGw",
+        "synthetic": false
+      },
+      {
+        "color": "Teget",
+        "hex": "#1F2D4F",
+        "file": "teget.jpg",
+        "source": "https://unsplash.com/photos/a-white-shirt-on-a-white-background-4rUYuwJ2vGw",
+        "synthetic": true
+      },
+      {
+        "color": "Bordo",
+        "hex": "#7A2333",
+        "file": "bordo.jpg",
+        "source": "https://unsplash.com/photos/a-white-shirt-on-a-white-background-4rUYuwJ2vGw",
+        "synthetic": true
+      },
+      {
+        "color": "Maslinasta",
+        "hex": "#5E6B3A",
+        "file": "maslinasta.jpg",
+        "source": "https://unsplash.com/photos/a-white-shirt-on-a-white-background-4rUYuwJ2vGw",
+        "synthetic": true
+      }
+    ]
+  },
+  {
+    "id": "m-majica-oversize",
+    "name": "Oversize majica",
+    "category": "muskarci/majice",
+    "price_km": 24.9,
+    "variants": [
+      {
+        "color": "Bijela",
+        "hex": null,
+        "file": "bijela.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-acn5ERAeSb4",
+        "synthetic": false
+      },
+      {
+        "color": "Crna",
+        "hex": "#2A2A2C",
+        "file": "crna.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-acn5ERAeSb4",
+        "synthetic": true
+      },
+      {
+        "color": "Siva",
+        "hex": "#8E9196",
+        "file": "siva.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-acn5ERAeSb4",
+        "synthetic": true
+      },
+      {
+        "color": "Bež",
+        "hex": "#CDB894",
+        "file": "bez.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-acn5ERAeSb4",
+        "synthetic": true
+      }
+    ]
+  },
+  {
+    "id": "m-dukserica-kapuljaca",
+    "name": "Dukserica s kapuljačom",
+    "category": "muskarci/dukserice",
+    "price_km": 49.9,
+    "variants": [
+      {
+        "color": "Bijela",
+        "hex": null,
+        "file": "bijela.jpg",
+        "source": "https://unsplash.com/photos/white-hoodie-and-distressed-jeans-kJXGTOY1wLQ",
+        "synthetic": false
+      },
+      {
+        "color": "Siva",
+        "hex": "#8E9196",
+        "file": "siva.jpg",
+        "source": "https://unsplash.com/photos/white-hoodie-and-distressed-jeans-kJXGTOY1wLQ",
+        "synthetic": true
+      },
+      {
+        "color": "Teget",
+        "hex": "#1F2D4F",
+        "file": "teget.jpg",
+        "source": "https://unsplash.com/photos/white-hoodie-and-distressed-jeans-kJXGTOY1wLQ",
+        "synthetic": true
+      },
+      {
+        "color": "Bordo",
+        "hex": "#7A2333",
+        "file": "bordo.jpg",
+        "source": "https://unsplash.com/photos/white-hoodie-and-distressed-jeans-kJXGTOY1wLQ",
+        "synthetic": true
+      }
+    ]
+  },
+  {
+    "id": "z-dukserica",
+    "name": "Dukserica okruglog izreza",
+    "category": "zene/dukserice",
+    "price_km": 39.9,
+    "variants": [
+      {
+        "color": "Bijela",
+        "hex": null,
+        "file": "bijela.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-long-sleeve-shirt-7cERndkOyDw",
+        "synthetic": false
+      },
+      {
+        "color": "Puder roza",
+        "hex": "#D9AFA6",
+        "file": "puder-roza.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-long-sleeve-shirt-7cERndkOyDw",
+        "synthetic": true
+      },
+      {
+        "color": "Svijetloplava",
+        "hex": "#A9C1DA",
+        "file": "svijetloplava.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-long-sleeve-shirt-7cERndkOyDw",
+        "synthetic": true
+      },
+      {
+        "color": "Krem",
+        "hex": "#E3D6BC",
+        "file": "krem.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-long-sleeve-shirt-7cERndkOyDw",
+        "synthetic": true
+      }
+    ]
+  },
+  {
+    "id": "z-dzemper-pleteni",
+    "name": "Pleteni džemper",
+    "category": "zene/dzemperi",
+    "price_km": 49.9,
+    "variants": [
+      {
+        "color": "Rđasta",
+        "hex": null,
+        "file": "rdjasta.jpg",
+        "source": "https://unsplash.com/photos/a-knitted-rust-colored-sweater-with-loose-yarn-e9W-oPLQOp8",
+        "synthetic": false
+      },
+      {
+        "color": "Senf",
+        "hex": "#C9A040",
+        "file": "senf.jpg",
+        "source": "https://unsplash.com/photos/a-knitted-rust-colored-sweater-with-loose-yarn-e9W-oPLQOp8",
+        "synthetic": true
+      },
+      {
+        "color": "Tamnozelena",
+        "hex": "#36533F",
+        "file": "tamnozelena.jpg",
+        "source": "https://unsplash.com/photos/a-knitted-rust-colored-sweater-with-loose-yarn-e9W-oPLQOp8",
+        "synthetic": true
+      },
+      {
+        "color": "Bež",
+        "hex": "#D2C0A0",
+        "file": "bez.jpg",
+        "source": "https://unsplash.com/photos/a-knitted-rust-colored-sweater-with-loose-yarn-e9W-oPLQOp8",
+        "synthetic": true
+      }
+    ]
+  },
+  {
+    "id": "z-haljina-midi",
+    "name": "Midi haljina na bretele",
+    "category": "zene/haljine",
+    "price_km": 44.9,
+    "variants": [
+      {
+        "color": "Bijela",
+        "hex": null,
+        "file": "bijela.jpg",
+        "source": "https://unsplash.com/photos/white-sweetheart-neckline-dress-pHA6KL_HpoE",
+        "synthetic": false
+      },
+      {
+        "color": "Crna",
+        "hex": "#2A2A2C",
+        "file": "crna.jpg",
+        "source": "https://unsplash.com/photos/white-sweetheart-neckline-dress-pHA6KL_HpoE",
+        "synthetic": true
+      },
+      {
+        "color": "Smaragdna",
+        "hex": "#1F6B57",
+        "file": "smaragdna.jpg",
+        "source": "https://unsplash.com/photos/white-sweetheart-neckline-dress-pHA6KL_HpoE",
+        "synthetic": true
+      },
+      {
+        "color": "Kraljevsko plava",
+        "hex": "#2E4C8A",
+        "file": "kraljevsko-plava.jpg",
+        "source": "https://unsplash.com/photos/white-sweetheart-neckline-dress-pHA6KL_HpoE",
+        "synthetic": true
+      }
+    ]
+  },
+  {
+    "id": "d-bodi",
+    "name": "Bebi bodi kratkih rukava",
+    "category": "djeca/bebe",
+    "price_km": 14.9,
+    "variants": [
+      {
+        "color": "Bijela",
+        "hex": null,
+        "file": "bijela.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-PKdcZz-o6bw",
+        "synthetic": false
+      },
+      {
+        "color": "Baby roza",
+        "hex": "#EEC1C8",
+        "file": "baby-roza.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-PKdcZz-o6bw",
+        "synthetic": true
+      },
+      {
+        "color": "Baby plava",
+        "hex": "#BBD3EA",
+        "file": "baby-plava.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-PKdcZz-o6bw",
+        "synthetic": true
+      },
+      {
+        "color": "Žuta",
+        "hex": "#F1DC8C",
+        "file": "zuta.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-PKdcZz-o6bw",
+        "synthetic": true
+      }
+    ]
+  },
+  {
+    "id": "d-majica",
+    "name": "Dječija pamučna majica",
+    "category": "djeca/majice",
+    "price_km": 12.9,
+    "variants": [
+      {
+        "color": "Bijela",
+        "hex": null,
+        "file": "bijela.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-VoXqvbLAPjM",
+        "synthetic": false
+      },
+      {
+        "color": "Mint",
+        "hex": "#A8D8C4",
+        "file": "mint.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-VoXqvbLAPjM",
+        "synthetic": true
+      },
+      {
+        "color": "Plava",
+        "hex": "#7FA6D6",
+        "file": "plava.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-VoXqvbLAPjM",
+        "synthetic": true
+      },
+      {
+        "color": "Narandžasta",
+        "hex": "#F0A36B",
+        "file": "narandzasta.jpg",
+        "source": "https://unsplash.com/photos/white-crew-neck-t-shirt-VoXqvbLAPjM",
+        "synthetic": true
+      }
+    ]
+  },
+  {
+    "id": "m-farmerke-slim",
+    "name": "Slim fit farmerke",
+    "category": "muskarci/farmerke",
+    "price_km": 59.9,
+    "variants": [
+      {
+        "color": "Tamnoplava",
+        "file": "tamnoplava.jpg",
+        "source": "https://unsplash.com/photos/a-pair-of-dark-blue-jeans-on-a-white-background-wNP79A-_bRY",
+        "synthetic": false
+      },
+      {
+        "color": "Plava",
+        "file": "plava.jpg",
+        "source": "https://unsplash.com/photos/a-pair-of-blue-jeans-on-a-white-background-9yoXrG6Er_g",
+        "synthetic": false
+      },
+      {
+        "color": "Crna",
+        "file": "crna.jpg",
+        "source": "https://unsplash.com/photos/a-pair-of-black-jeans-sitting-on-top-of-a-white-floor-h6PKsr0wDH4",
+        "synthetic": false
+      }
+    ]
+  },
+  {
+    "id": "z-jakna-traper",
+    "name": "Traper jakna",
+    "category": "zene/jakne",
+    "price_km": 69.9,
+    "variants": [
+      {
+        "color": "Plava",
+        "file": "plava.jpg",
+        "source": "https://unsplash.com/photos/blue-washed-jacket-hanging-on-white-door-_BDBEP0ePQc",
+        "synthetic": false
+      }
+    ]
+  },
+  {
+    "id": "m-jakna-traper",
+    "name": "Muška traper jakna",
+    "category": "muskarci/jakne",
+    "price_km": 79.9,
+    "variants": [
+      {
+        "color": "Tamnoplava",
+        "file": "tamnoplava.jpg",
+        "source": "https://unsplash.com/photos/blue-denim-button-up-jacket-QRN47la37gw",
+        "synthetic": false
+      }
+    ]
+  }
+]

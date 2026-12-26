@@ -30,8 +30,8 @@ export function diacriticVariants(word: string): string[] {
 }
 
 /**
- * Digits to look for in stored E.164 phones: "062 888 929", "+387 62 888" and
- * "0038762…" all become part of "38762888929". Null when the text is not a
+ * Digits to look for in stored E.164 phones: "062 555 123", "+387 62 555" and
+ * "0038762…" all become part of "38762555123". Null when the text is not a
  * phone fragment (letters, or fewer than 3 digits).
  */
 export function phoneSearchDigits(query: string): string | null {

@@ -42,7 +42,7 @@ describe.skipIf(!reachable)("customer account", () => {
     rl.reset();
     const [user, other, city] = await Promise.all([
       db.user.create({
-        data: { email: "amra@example.com", name: "Amra Test", phone: "+38762888929" },
+        data: { email: "amra@example.com", name: "Amra Test", phone: "+38762555123" },
       }),
       db.user.create({ data: { email: "druga@example.com" } }),
       db.city.create({ data: { name: "Kakanj", postalCode: "72240", zone: "KAKANJ" } }),
@@ -120,16 +120,16 @@ describe.skipIf(!reachable)("customer account", () => {
       expect(await profile.getCheckoutPrefill(userId)).toEqual({
         email: "amra@example.com",
         fullName: "Amra Test",
-        phone: "+38762888929",
+        phone: "+38762555123",
         street: "",
         cityId: "",
         note: "",
       });
-      await addresses.saveAddress(userId, null, values("Branilaca bb"));
+      await addresses.saveAddress(userId, null, values("Demo ulica 5"));
       expect(await profile.getCheckoutPrefill(userId)).toMatchObject({
         fullName: "Amra Hodžić",
         phone: "+38761111222",
-        street: "Branilaca bb",
+        street: "Demo ulica 5",
         cityId,
       });
     });

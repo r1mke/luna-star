@@ -69,7 +69,7 @@ async function createDeliveredOrder(userId: string, item: Item, deliveredDaysAgo
          "cityName", "postalCode", zone, subtotal, "shippingFee", total, "internalNote",
          "deliveredAt", "updatedAt")
        VALUES ($1, 'MS-' || lpad(nextval('order_number_seq')::text, 6, '0'), $2, 'DELIVERED',
-         'Amra Test', 'e2e@example.com', '+38762888929', 'Branilaca bb', 'Kakanj', '72240',
+         'Amra Test', 'e2e@example.com', '+38762555123', 'Demo ulica 5', 'Kakanj', '72240',
          'KAKANJ', $3, 0, $3, 'TAJNA interna biljeska',
          now() - make_interval(days => $4), now())
        RETURNING number`,
@@ -146,7 +146,7 @@ async function expectNoOverflow(page: Page) {
 
 async function fillAddress(page: Page, name: string, street: string) {
   await page.getByLabel("Ime i prezime").fill(name);
-  await page.getByLabel("Telefon").fill("062 888 929");
+  await page.getByLabel("Telefon").fill("062 555 123");
   await page.getByLabel("Ulica i broj").fill(street);
   await page.getByRole("combobox", { name: "Grad" }).fill("kakanj");
   await page.getByRole("option", { name: /Kakanj/ }).click();
@@ -197,7 +197,7 @@ test.describe("customer portal", () => {
     // 1. Order as a guest.
     await putInCart(page, item.variantId);
     await page.goto("/narudzba");
-    await fillAddress(page, "Amra Test", "Branilaca bb");
+    await fillAddress(page, "Amra Test", "Demo ulica 5");
     await page.getByLabel("E-mail").fill(email);
     const number = await submitCheckout(page);
 

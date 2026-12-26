@@ -184,7 +184,7 @@ describe("settingsFormSchema", () => {
     stockLowThreshold: "3",
     exchangeWindowDays: "14",
     shopName: "Luna Star",
-    shopStreet: "Branilaca bb",
+    shopStreet: "Demo ulica 5",
     shopPostalCode: "72240",
     shopCity: "Kakanj",
     shopPhone: "060 000 000",

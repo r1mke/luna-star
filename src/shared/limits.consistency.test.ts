@@ -1,5 +1,5 @@
 /**
- * Guards rule #2 of CLAUDE.md: database column lengths must equal the shared
+ * Database column lengths must equal the shared
  * limits used by zod schemas.
  *
  * - Every `@db.VarChar(n)` / `@db.Char(n)` column MUST be listed in
